@@ -340,9 +340,9 @@ export function ImageAnnotator({ url, name, edit = false, readOnly = false, onSa
   const cursor = panning.current ? "cursor-grabbing" : !editing || space ? "cursor-grab" : tool === "eraser" ? "cursor-cell" : tool === "text" ? "cursor-text" : "cursor-crosshair";
 
   return createPortal(
-    <div className="oc-fade-in fixed inset-0 z-[90] flex flex-col bg-neutral-950/85 backdrop-blur-xl">
+    <div className="oc-ia-root oc-fade-in fixed inset-0 z-[90] flex flex-col bg-neutral-950/85 backdrop-blur-xl">
       {/* Top bar: what this is on the left, actions on the right. */}
-      <div className="flex h-12 shrink-0 items-center gap-2 px-3">
+      <div className="oc-ia-top flex h-12 shrink-0 items-center gap-2 px-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/[0.06] text-neutral-300"><ImageIcon className="size-4" /></span>
           <div className="min-w-0 leading-tight">
@@ -350,9 +350,8 @@ export function ImageAnnotator({ url, name, edit = false, readOnly = false, onSa
             <p className="text-[11px] text-neutral-500">{img ? `${img.naturalWidth} × ${img.naturalHeight}` : "Loading…"}{editing ? " · Annotating" : ""}</p>
           </div>
         </div>
-        <span className="flex-1" />
         {editing ? (
-          <>
+          <div className="oc-ia-actions ml-auto flex shrink-0 items-center gap-1">
             <Icon title="Undo (Ctrl+Z)" disabled={!history.length} onClick={undo}><Undo2 /></Icon>
             <Icon title="Redo (Ctrl+Y)" disabled={!redo.length} onClick={redoStep}><Redo2 /></Icon>
             {(marks.length > 0 || crop) && (
@@ -363,9 +362,9 @@ export function ImageAnnotator({ url, name, edit = false, readOnly = false, onSa
             <button type="button" disabled={busy || !img || !dirty} onClick={() => void save()} title="Save (Ctrl+S)" className="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-sky-600 px-3.5 text-[13px] font-medium text-white shadow-sm hover:bg-sky-500 disabled:cursor-default disabled:opacity-40">
               <Check className="size-4" /> {busy ? "Saving…" : "Save"}
             </button>
-          </>
+          </div>
         ) : (
-          <>
+          <div className="oc-ia-actions ml-auto flex shrink-0 items-center gap-1">
             <Icon title="Copy image" disabled={!img} onClick={() => void copy()}><Copy /></Icon>
             <Icon title="Save as…" disabled={!img} onClick={() => void saveAs()}><Download /></Icon>
             {!readOnly && <button type="button" disabled={!img} onClick={() => setTool("pen")} title="Annotate (P)" className="ml-1 flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-white/[0.08] px-3 text-[13px] font-medium text-neutral-100 hover:bg-white/[0.14] disabled:opacity-40">
@@ -373,12 +372,12 @@ export function ImageAnnotator({ url, name, edit = false, readOnly = false, onSa
             </button>}
             <span className="mx-1 h-5 w-px bg-white/10" />
             <Icon title="Close (Esc)" onClick={close}><X /></Icon>
-          </>
+          </div>
         )}
       </div>
 
       {/* Stage */}
-      <div ref={stage} className="relative grid min-h-0 flex-1 place-items-center overflow-hidden px-8 pb-24 pt-2">
+      <div ref={stage} className="oc-ia-stage relative grid min-h-0 flex-1 place-items-center overflow-hidden px-8 pb-24 pt-2">
         {!img ? (
           <p className="text-[13px] text-neutral-400">Loading picture…</p>
         ) : (
@@ -389,7 +388,7 @@ export function ImageAnnotator({ url, name, edit = false, readOnly = false, onSa
               onPointerMove={move}
               onPointerUp={up}
               onDoubleClick={() => !editing && (zoom > 1.01 ? zoomTo(1) : zoomTo(actual()))}
-              className={`block max-h-[calc(100vh-170px)] max-w-[calc(100vw-64px)] rounded-lg shadow-[0_20px_60px_rgba(0,0,0,0.55)] ring-1 ring-white/10 ${cursor}`}
+              className={`oc-ia-canvas block max-h-[calc(100vh-170px)] max-w-[calc(100vw-64px)] rounded-lg shadow-[0_20px_60px_rgba(0,0,0,0.55)] ring-1 ring-white/10 ${cursor}`}
             />
             {crop && box(crop, "outline outline-2 outline-dashed outline-sky-400 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]")}
             {cropDraft && box(cropDraft, "outline outline-2 outline-dashed outline-sky-300")}
@@ -410,7 +409,7 @@ export function ImageAnnotator({ url, name, edit = false, readOnly = false, onSa
 
         {/* Zoom pill (bottom right) */}
         {img && (
-          <div className="absolute bottom-5 right-5 flex items-center gap-0.5 rounded-xl border border-white/10 bg-neutral-900/80 p-1 shadow-lg backdrop-blur">
+          <div className="oc-ia-zoom absolute bottom-5 right-5 flex items-center gap-0.5 rounded-xl border border-white/10 bg-neutral-900/80 p-1 shadow-lg backdrop-blur">
             <Icon title="Zoom out (−)" disabled={zoom <= 1} onClick={() => zoomTo(zoom / 1.25)}><Minus /></Icon>
             <button type="button" title="Actual size" onClick={() => zoomTo(actual())} className="h-8 min-w-12 cursor-pointer rounded-lg px-1 text-[12px] tabular-nums text-neutral-300 hover:bg-white/[0.08]">{pct}%</button>
             <Icon title="Zoom in (+)" disabled={zoom >= MAX_ZOOM} onClick={() => zoomTo(zoom * 1.25)}><Plus /></Icon>
@@ -420,7 +419,7 @@ export function ImageAnnotator({ url, name, edit = false, readOnly = false, onSa
 
         {/* Floating tool bar (Annotate mode) */}
         {editing && img && (
-          <div className="oc-fade-in absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-white/10 bg-neutral-900/85 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl">
+          <div className="oc-ia-tools oc-fade-in absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-white/10 bg-neutral-900/85 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl">
             <Icon title="Move (V, or hold Space)" on={tool === null} onClick={() => setTool(null)}><Hand /></Icon>
             {GROUPS.map((g, i) => (
               <div key={i} className="flex items-center gap-0.5 border-l border-white/10 pl-1">

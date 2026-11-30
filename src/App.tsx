@@ -884,12 +884,20 @@ export default function App() {
     api.setSetting("activeWorkspace", id).catch(report("Save workspace"));
   };
 
+  const createWorkspace = async (draft: { name: string; icon: string; color: string }) => {
+    try {
+      const ws = await api.createWorkspace(draft.name, draft.icon, draft.color);
+      setWorkspaces((prev) => [...prev, ws]);
+      selectWorkspace(ws.id);
+    } catch (e) {
+      report("Create workspace")(e);
+    }
+  };
+
   const saveWorkspace = async (draft: { name: string; icon: string; color: string }) => {
     try {
       if (wsDialog === "new") {
-        const ws = await api.createWorkspace(draft.name, draft.icon, draft.color);
-        setWorkspaces((prev) => [...prev, ws]);
-        selectWorkspace(ws.id);
+        await createWorkspace(draft);
       } else if (wsDialog) {
         const id = wsDialog;
         setWorkspaces((prev) => prev.map((w) => (w.id === id ? { ...w, ...draft } : w)));
@@ -1630,14 +1638,12 @@ export default function App() {
       activeWorkspaceId={activeWorkspaceId}
       userName={settings.userName}
       avatar={settings.avatar}
-      theme={resolvedTheme}
       onSelectWorkspace={selectWorkspace}
       onNewWorkspace={() => setWsDialog("new")}
       onEditWorkspace={setWsDialog}
       onDeleteWorkspace={setWsToDelete}
       onReorderWorkspaces={reorderWorkspaces}
       onOpenSettings={(page?: string) => setSettingsOpen(page || true)}
-      onToggleTheme={() => changeSettings({ theme: resolvedTheme === "dark" ? "light" : "dark" })}
     />
   );
 
@@ -1736,11 +1742,12 @@ export default function App() {
           trashed={trashedPages}
           workspaces={workspaces}
           workspaceId={activeWorkspaceId}
-          onSettings={() => setSettingsOpen(true)}
+          onSettings={(page) => setSettingsOpen(page || true)}
           onTimers={() => setTimersOpen(true)}
           onTags={() => setTagsOpen(true)}
           onToggleTheme={() => changeSettings({ theme: resolvedTheme === "dark" ? "light" : "dark" })}
           onWorkspace={selectWorkspace}
+          onCreateWorkspace={(draft) => void createWorkspace(draft)}
           onPin={togglePin}
           onDuplicate={duplicatePage}
           onExport={(id, only, format) => {
@@ -1754,6 +1761,8 @@ export default function App() {
           onRename={(id, title) => (patchPage(id, { title }), api.renamePage(id, title).catch(report("Rename")))}
           onRestore={restorePage}
           onDeleteForever={deleteForever}
+          onRestoreAll={restoreAll}
+          onEmptyTrash={emptyTrash}
           tagLibrary={tagLibrary}
           onCreateTag={createTag}
           onProps={changeProperties}
@@ -2335,6 +2344,7 @@ export default function App() {
           onClose={() => setSettingsOpen(false)}
           pageCount={livePages.length}
           trashCount={trashedPages.length}
+          initialPage={typeof settingsOpen === "string" ? settingsOpen : undefined}
           onImport={() => void pickFile().then((f) => f && (setSettingsOpen(false), importNotes([f], true))).catch(report("Import"))}
         />
       )}

@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import { COLOR_IDS, COLORS, type ColorId } from "../lib/colors";
 import { Modal, ModalButton } from "./Modal";
 
-const EMOJI = ["📁", "⚛️", "🧪", "📐", "💻", "🧬", "🌍", "📚", "🎨", "🎵", "🧠", "📊", "🔭", "⚙️", "📝", "🌊"];
+export const WORKSPACE_EMOJIS = ["📁", "⚛️", "🧪", "📐", "💻", "🧬", "🌍", "📚", "🎨", "🎵", "🧠", "📊", "🔭", "⚙️", "📝", "🌊"];
 
 export type WorkspaceDraft = { name: string; icon: string; color: string };
 
@@ -50,7 +50,7 @@ export function WorkspaceDialog({
         <div>
           <p className="mb-1.5 text-[11px] font-medium text-neutral-500">Icon</p>
           <div className="grid grid-cols-8 gap-1">
-            {EMOJI.map((e) => (
+            {WORKSPACE_EMOJIS.map((e) => (
               <button
                 key={e}
                 type="button"

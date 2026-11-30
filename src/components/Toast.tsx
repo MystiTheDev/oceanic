@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { isAndroid } from "../mobile/formFactor";
 
 type ToastProps = {
   message: string;
@@ -10,7 +11,7 @@ type ToastProps = {
   duration?: number;
 };
 
-/** Notion-style bottom-center toast that slides up and dismisses itself. */
+/** Top-center toast: below the title bar on desktop, below the status area on phones. */
 export function Toast({ message, actionLabel, onAction, onDismiss, duration = 5000 }: ToastProps) {
   // Keep the timer stable across parent re-renders (e.g. typing in the editor).
   const dismissRef = useRef(onDismiss);
@@ -21,7 +22,10 @@ export function Toast({ message, actionLabel, onAction, onDismiss, duration = 50
   }, [duration]);
 
   return createPortal(
-    <div style={/Android|iPhone|iPad/i.test(navigator.userAgent) ? { bottom: 112 } : undefined} className="oc-toast-in fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-lg border border-white/[0.08] bg-neutral-800 py-2 pl-3.5 pr-2 text-[13px] text-neutral-200 shadow-xl shadow-black/50">
+    <div
+      style={isAndroid || /iPhone|iPad/i.test(navigator.userAgent) ? { top: "calc(10px + env(safe-area-inset-top, 0px))" } : undefined}
+      className="oc-toast-in fixed top-14 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-lg border border-white/[0.08] bg-neutral-800 py-2 pl-3.5 pr-2 text-[13px] text-neutral-200 shadow-xl shadow-black/50"
+    >
       {message}
       {actionLabel && (
         <button

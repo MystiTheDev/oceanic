@@ -944,3 +944,93 @@ form.ocm-search:focus-within { border-color: rgba(var(--oc-ink), 0.22); backgrou
 .ocm-apps-wrap { position: relative; display: flex; }
 .ocm-apps-menu { right: auto; left: 50%; translate: -50% 0; transform-origin: 50% 100%; }
 .ocm-pill .ocm-apps-menu button { display: flex; width: auto; height: auto; opacity: 1; padding: 8px; border-radius: 14px; }
+
+/* ---------- Workspaces: create sheet */
+.ocm-ws-add { color: var(--ocm-accent); }
+.ocm-sheet-label { margin: 16px 4px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ocm-muted); }
+.ocm-wsform-name { display: flex; align-items: center; gap: 10px; }
+.ocm-wsform-icon { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; font-size: 20px; }
+.ocm-wsform-name input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; outline: none; border: 1px solid var(--ocm-line); border-radius: 12px; background: var(--oc-raised); color: var(--oc-text-strong); font-size: 15px; }
+.ocm-wsform-name input:focus { border-color: rgba(var(--oc-ink), 0.3); }
+.ocm-wsform-emojis { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+.ocm-wsform-emojis button { height: 38px; border-radius: 10px; font-size: 20px; }
+.ocm-wsform-emojis button.on { background: rgba(var(--oc-ink), 0.12); }
+.ocm-wsform-colors { display: flex; flex-wrap: wrap; gap: 8px; }
+.ocm-wsform-colors button { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; }
+.ocm-wsform-colors button.on { box-shadow: 0 0 0 2px var(--oc-surface), 0 0 0 4px rgba(var(--oc-ink), 0.5); }
+.ocm-sheet-primary { width: 100%; height: 46px; margin-top: 20px; border-radius: 14px; background: rgb(var(--oc-ink)); color: var(--oc-canvas); font-size: 15px; font-weight: 600; }
+.ocm-sheet-primary:disabled { opacity: 0.4; }
+
+/* ---------- Trash: search, groups, swipe rows, bulk actions */
+.ocm-trashview .ocm-title { padding-top: 12px; }
+.ocm-trashview .ocm-search { margin-bottom: 12px; }
+.ocm-trash-list { display: flex; flex-direction: column; gap: 6px; }
+.ocm-trash-list .ocm-group { margin-top: 12px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ocm-muted); }
+.ocm-trash-row { position: relative; overflow: hidden; border-radius: 14px; background: rgba(var(--oc-ink), 0.04); }
+.ocm-trash-swipe { position: absolute; inset: 0 auto 0 0; display: flex; align-items: center; gap: 6px; padding: 0 18px; font-size: 13px; font-weight: 600; color: var(--oc-text-strong); background: rgba(16, 185, 129, 0.22); }
+.ocm-trash-swipe-delete { inset: 0 0 0 auto; justify-content: flex-end; color: #ef4444; background: rgba(239, 68, 68, 0.2); }
+.ocm-trash-front { position: relative; display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 8px 6px 8px 12px; background: var(--oc-surface); touch-action: pan-y; }
+.ocm-trash-front.sel { background: var(--oc-raised); box-shadow: inset 0 0 0 1px rgba(var(--oc-ink), 0.14); }
+.ocm-trash-icon { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--ocm-line); background: var(--oc-raised); font-size: 18px; }
+.ocm-trash-main { display: flex; flex-direction: column; flex: 1; min-width: 0; text-align: left; }
+.ocm-trash-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; color: var(--oc-text-strong); }
+.ocm-trash-sub { margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--ocm-muted); }
+.ocm-trash-act { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 11px; color: var(--ocm-muted); }
+.ocm-trash-act:active { background: rgba(var(--oc-ink), 0.08); }
+.ocm-trash-row-confirm { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px; font-size: 13.5px; color: #ef4444; }
+.ocm-trash-row-confirm span { flex: 1; font-weight: 600; }
+.ocm-trash-row-confirm button { padding: 6px 10px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+.ocm-trash-row-confirm button.ocm-danger { background: rgba(239, 68, 68, 0.18); }
+.ocm-trash-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 64px 16px; text-align: center; color: var(--ocm-muted); }
+.ocm-trash-empty p { font-size: 16px; font-weight: 600; color: var(--oc-text-strong); }
+.ocm-trash-empty small { font-size: 13px; }
+.ocm-trash-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--ocm-line); }
+.ocm-trash-foot button { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1; height: 40px; border-radius: 12px; background: rgba(var(--oc-ink), 0.06); color: var(--oc-text-strong); font-size: 13.5px; font-weight: 600; }
+.ocm-trash-foot p { width: 100%; margin-top: 4px; font-size: 12px; line-height: 1.4; color: var(--ocm-muted); }
+.ocm-trash-bulk { grid-template-columns: repeat(3, 1fr); }
+.ocm-trash-confirm { grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; padding: 8px 10px; }
+.ocm-trash-confirm-label { font-size: 12.5px; font-weight: 600; color: var(--oc-text-strong); }
+.ocm-trash-confirm button { height: 38px; padding: 0 12px; border-radius: 12px; background: rgba(var(--oc-ink), 0.08); font-weight: 600; }
+.ocm-trash-confirm button.ocm-danger { background: rgba(239, 68, 68, 0.18); }
+
+/* Trash delete actions use a brighter red than the app's general danger colour. */
+.ocm-trashview .ocm-trash-act.ocm-danger,
+.ocm-trashview .ocm-trash-foot button.ocm-danger,
+.ocm-trashview .ocm-trash-row-confirm,
+.ocm-trashview .ocm-trash-row-confirm button.ocm-danger,
+.ocm-trash-confirm button.ocm-danger,
+.ocm-trash-bulk button.ocm-danger { color: #f87171 !important; }
+.ocm-trash-swipe-delete { color: #f87171; background: rgba(248, 113, 113, 0.22); }
+.ocm-trash-row-confirm button.ocm-danger,
+.ocm-trash-confirm button.ocm-danger { background: rgba(248, 113, 113, 0.2); }
+
+/* Hold-to-delete sizing inside the mobile Trash sheet */
+.ocm-trash-row-confirm .oc-hold { min-height: 32px; padding: 0 8px; font-size: 12px; }
+.ocm-trash-confirm .oc-hold { height: 38px; padding: 0 10px; }
+.ocm-trash-foot .oc-hold { flex: 1; height: 40px; }
+
+/* ---------- Profile popover: tighter rows, tappable header */
+.ocm-profile-menu { width: 230px; max-height: min(64vh, 380px); }
+/* The pill's 54px icon buttons also match popover buttons: reset them here. */
+.ocm-profile-menu button { width: 100%; height: auto; min-height: 40px; padding: 4px 8px; gap: 10px; border-radius: 10px; }
+.ocm-profile-menu button i { width: 30px; height: 30px; border-radius: 9px; }
+.ocm-profile-menu .ocm-profile-head { min-height: 0; margin: 0 0 4px; padding: 4px 6px 8px; gap: 8px; }
+.ocm-profile-menu .ocm-profile-head span { display: flex; flex-direction: column; min-width: 0; }
+.ocm-profile-menu .ocm-profile-head strong { font-size: 13.5px; }
+.ocm-profile-menu .ocm-profile-head small { font-size: 11.5px; }
+.ocm-profile-menu .ocm-profile-head:active { background: rgba(var(--oc-ink), 0.06); }
+
+/* ---------- Image viewer: stacked controls on phones (tablet keeps the wide bar) */
+@media (max-width: 599px) {
+  .oc-ia-top { height: auto; min-height: 48px; flex-wrap: wrap; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-top, 0px)); }
+  .oc-ia-top > div:first-child { flex: 1 1 auto; }
+  .oc-ia-actions { width: 100%; margin-left: 0; justify-content: space-between; flex-wrap: wrap; }
+  .oc-ia-stage { padding: 8px 8px 136px; }
+  .oc-ia-canvas { max-width: calc(100vw - 16px); max-height: calc(100dvh - 220px); border-radius: 8px; }
+  .oc-ia-zoom { top: calc(88px + env(safe-area-inset-top, 0px)); right: 8px; bottom: auto; }
+  .oc-ia-tools { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); max-width: calc(100% - 16px); flex-wrap: wrap; justify-content: center; border-radius: 18px; }
+  .oc-ia-tools > div { border-left: 0; padding-left: 0; }
+}
+@media (min-width: 600px) {
+  .oc-ia-stage { padding-left: 16px; padding-right: 16px; }
+}

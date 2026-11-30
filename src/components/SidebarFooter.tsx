@@ -2,7 +2,7 @@ import pkg from "../../package.json";
 import { Avatar } from "./SettingsModal";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronsUpDown, Moon, HelpCircle, Keyboard, MoreHorizontal, PenLine, Plus, Settings, Sun, Trash2 } from "lucide-react";
+import { Check, ChevronsUpDown, HelpCircle, Keyboard, MoreHorizontal, PenLine, Plus, Settings, Trash2 } from "lucide-react";
 import type { WorkspaceRecord } from "../data/api";
 import { colorOf } from "../lib/colors";
 import { openContextMenu } from "./ContextMenu";
@@ -15,19 +15,17 @@ type SidebarFooterProps = {
   activeWorkspaceId: string;
   userName: string;
   avatar: string;
-  theme: "dark" | "light";
   onSelectWorkspace: (id: string) => void;
   onNewWorkspace: () => void;
   onEditWorkspace: (id: string) => void;
   onDeleteWorkspace: (id: string) => void;
   onReorderWorkspaces: (ids: string[]) => void;
   onOpenSettings: (page?: string) => void;
-  onToggleTheme: () => void;
 };
 
-/** Notion's sidebar bottom: workspace switcher, then the user row with a theme toggle. */
+/** Notion's sidebar bottom: workspace switcher, then the user row. */
 export function SidebarFooter(props: SidebarFooterProps) {
-  const { workspaces, activeWorkspaceId, userName, avatar, theme } = props;
+  const { workspaces, activeWorkspaceId, userName, avatar } = props;
   const [open, setOpen] = useState<"workspaces" | "user" | null>(null);
   const wsRef = useRef<HTMLButtonElement>(null);
   const userRef = useRef<HTMLButtonElement>(null);
@@ -78,12 +76,6 @@ export function SidebarFooter(props: SidebarFooterProps) {
             </div>
           </div>
           <div className="my-1 h-px bg-white/[0.06]" />
-          <MenuRow
-            icon={theme === "dark" ? <Sun className="size-4 oc-ic-sun" /> : <Moon className="size-4 oc-ic-moon" />}
-            onClick={() => (setOpen(null), props.onToggleTheme())}
-          >
-            {theme === "dark" ? "Light mode" : "Dark mode"}
-          </MenuRow>
           {(
             [
               ["Settings", <Settings className="size-4 oc-ic-gear" />, undefined],

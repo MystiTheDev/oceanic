@@ -3,6 +3,7 @@ import { Search, Trash2, Undo2, X } from "lucide-react";
 import { Modal } from "./Modal";
 import type { PageMeta } from "../data/workspace";
 import { openContextMenu } from "./ContextMenu";
+import { HoldToDeleteButton } from "./HoldToDeleteButton";
 
 /** Days a page stays in Trash before it is deleted for good. */
 export const TRASH_DAYS = 30;
@@ -99,16 +100,14 @@ export function TrashPopover({
                 >
                   Cancel
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
+                <HoldToDeleteButton
+                  onConfirm={() => {
                     onDeleteForever(page.id);
                     setConfirmId(null);
                   }}
-                  className="cursor-pointer rounded bg-red-500/80 px-2 py-0.5 font-medium text-[#fff] transition-colors duration-100 hover:bg-red-500"
                 >
-                  Delete
-                </button>
+                  Hold to delete
+                </HoldToDeleteButton>
               </div>
             ) : (
               <div
@@ -176,20 +175,13 @@ export function TrashPopover({
               >
                 Cancel
               </button>
-              <button
-                type="button"
-                autoFocus
-                onClick={() => {
-                  if (confirmAll === "delete") onEmptyTrash();
-                  else onRestoreAll();
-                  setConfirmAll(null);
-                }}
-                className={`cursor-pointer rounded px-2 py-0.5 font-medium text-[#fff] transition-colors duration-100 ${
-                  confirmAll === "delete" ? "bg-red-500/80 hover:bg-red-500" : "bg-sky-600 hover:bg-sky-500"
-                }`}
-              >
-                {confirmAll === "delete" ? "Delete all" : "Restore all"}
-              </button>
+              {confirmAll === "delete" ? (
+                <HoldToDeleteButton onConfirm={() => (onEmptyTrash(), setConfirmAll(null))}>Hold to delete all</HoldToDeleteButton>
+              ) : (
+                <button type="button" autoFocus onClick={() => (onRestoreAll(), setConfirmAll(null))} className="cursor-pointer rounded bg-sky-600 px-2 py-0.5 font-medium text-[#fff] transition-colors duration-100 hover:bg-sky-500">
+                  Restore all
+                </button>
+              )}
             </div>
           ) : (
             <div className="flex justify-end gap-2">

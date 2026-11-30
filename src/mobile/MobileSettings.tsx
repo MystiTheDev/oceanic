@@ -27,7 +27,10 @@ type Props = {
   pageCount: number;
   onImport: () => void;
   trashCount: number;
+  initialPage?: string;
 };
+
+const SCREENS: Screen[] = ["main", "profile", "appearance", "editor", "calendar", "data", "deleting", "about", "sync", "pair"];
 
 
 export function Switch({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
@@ -78,8 +81,10 @@ const THEMES: [string, string][] = [["system", "Use phone setting"], ["light", "
 const SIZES: [string, string][] = [["small", "Small"], ["default", "Default"], ["large", "Large"]];
 const WEEK: [string, string][] = [["sunday", "Sunday"], ["monday", "Monday"]];
 
-export function MobileSettings({ settings, onChange, onClose, pageCount, trashCount, onImport }: Props) {
-  const [stack, setStack] = useState<Screen[]>(["main"]);
+export function MobileSettings({ settings, onChange, onClose, pageCount, trashCount, onImport, initialPage }: Props) {
+  const [stack, setStack] = useState<Screen[]>([
+    initialPage === "account" ? "profile" : SCREENS.includes(initialPage as Screen) ? (initialPage as Screen) : "main",
+  ]);
   const [choice, setChoice] = useState<Choice | null>(null);
   const [version, setVersion] = useState("");
   const [updateState, setUpdateState] = useState("");

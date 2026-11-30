@@ -26,7 +26,10 @@ import { MobileCalendar, dotClass, dueByDay, iso } from "./MobileCalendar";
 import { startOfWeek } from "../lib/prefs";
 import { PropSheet, RowProps, fmtDue, setPropOpener, type PropKind } from "./MobileProps";
 import type { PageProperties as PageProps } from "../data/api";
-import { STATUSES } from "../lib/colors";
+import { COLOR_IDS, COLORS, STATUSES, type ColorId } from "../lib/colors";
+import { WORKSPACE_EMOJIS, type WorkspaceDraft } from "../components/WorkspaceDialog";
+import { TRASH_DAYS } from "../components/TrashPopover";
+import { HoldToDeleteButton } from "../components/HoldToDeleteButton";
 import { useLandscape, useTabletUI } from "./formFactor";
 import { buzz, useMobilePrefs, type HomeSection } from "./mobilePrefs";
 import type { AttachKind } from "./attach";
@@ -41,7 +44,8 @@ if (isMobile) document.querySelector('meta[name="viewport"]')?.setAttribute("con
 type TabId = "home" | "pages" | "calendar" | "trash";
 const RECENT_KEY = "ocm.recentSearches";
 type Filter = null | { tag: string } | { folder: string; title: string };
-type Sheet = null | "export" | "filter" | "bulktag" | "bulkstatus" | "workspaces" | "page" | "note" | PropKind;
+type Sheet = null | "export" | "filter" | "bulktag" | "bulkstatus" | "workspaces" | "newworkspace" | "page" | "note" | PropKind;
+type TrashConfirm = null | "restore" | "delete" | "restoreAll";
 
 type Props = {
   userName: string;
@@ -61,11 +65,12 @@ type Props = {
   /** New note holding a photo, images or files picked right now. */
   onCreateWith: (kind: AttachKind) => void;
   visitedAt: Record<string, number>;
-  onSettings: () => void;
+  onSettings: (page?: string) => void;
   onTimers: () => void;
   onTags: () => void;
   onToggleTheme: () => void;
   onWorkspace: (id: string) => void;
+  onCreateWorkspace: (draft: WorkspaceDraft) => void;
   onPin: (id: string) => void;
   onDuplicate: (id: string) => void;
   /** Shares the page plus the subpages in `only` as a .ocean, Markdown or web-page file. */
@@ -74,6 +79,8 @@ type Props = {
   onRename: (id: string, title: string) => void;
   onRestore: (id: string) => void;
   onDeleteForever: (id: string) => void;
+  onRestoreAll: () => void;
+  onEmptyTrash: () => void;
   tagLibrary: string[];
   onCreateTag: (tag: string, color: string) => void;
   onProps: (id: string, props: PageProps) => void;
@@ -261,6 +268,37 @@ export function MobileShell(p: Props) {
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   useEffect(() => (tab !== "pages" ? (setSelecting(false), setSelected(new Set())) : undefined), [tab]);
+  // Trash: search, multi-select, swipe actions and confirmations.
+  const [trashQuery, setTrashQuery] = useState("");
+  const [trashSelecting, setTrashSelecting] = useState(false);
+  const [trashSelected, setTrashSelected] = useState<Set<string>>(new Set());
+  const [trashConfirm, setTrashConfirm] = useState<TrashConfirm>(null);
+  const [trashConfirmId, setTrashConfirmId] = useState<string | null>(null);
+  useEffect(() => (tab !== "trash" ? (setTrashQuery(""), setTrashSelecting(false), setTrashSelected(new Set()), setTrashConfirm(null), setTrashConfirmId(null)) : undefined), [tab]);
+  const trashQ = trashQuery.trim().toLowerCase();
+  const trashShown = useMemo(
+    () => [...p.trashed].sort((a, b) => (b.trashedAt ?? 0) - (a.trashedAt ?? 0)).filter((x) => !trashQ || (x.title || "Untitled").toLowerCase().includes(trashQ)),
+    [p.trashed, trashQ],
+  );
+  const trashGroup = (t = 0) => (t >= today() ? "Today" : t >= today() - 6 * DAY ? "This week" : "Older");
+  const daysLeft = (t = 0) => Math.max(0, Math.ceil(TRASH_DAYS - (Date.now() - t) / DAY));
+  const ago = (t: number) => {
+    const m = Math.round((Date.now() - t) / 60_000);
+    if (m < 1) return "just now";
+    if (m < 60) return `${m} min ago`;
+    const h = Math.round(m / 60);
+    if (h < 24) return `${h} hour${h === 1 ? "" : "s"} ago`;
+    return `${Math.round(h / 24)} day${Math.round(h / 24) === 1 ? "" : "s"} ago`;
+  };
+  const trashBulk = (fn: (x: PageMeta) => void) => {
+    buzz();
+    trashShown.filter((x) => trashSelected.has(x.id)).forEach(fn);
+    setTrashSelecting(false);
+    setTrashSelected(new Set());
+    setTrashConfirm(null);
+  };
+  // New workspace draft, used by the mobile create sheet.
+  const [wsDraft, setWsDraft] = useState<WorkspaceDraft>({ name: "", icon: "📁", color: "blue" });
   // Long-press a note card or row: its action sheet.
   const [noteId, setNoteId] = useState<string | null>(null);
   const [renaming, setRenaming] = useState(false);
@@ -633,7 +671,55 @@ export function MobileShell(p: Props) {
                     <span className="ocm-ws">{w.icon || "🌊"}</span> {w.name}
                   </button>
                 ))}
+                <button className="ocm-item ocm-ws-add" onClick={() => (buzz(), setWsDraft({ name: "", icon: "📁", color: "blue" }), setSheet("newworkspace"))}>
+                  <Plus size={20} /> New workspace
+                </button>
               </>
+            )}
+            {sheet === "newworkspace" && (
+              <form
+                className="ocm-wsform"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const name = wsDraft.name.trim();
+                  if (name) run(() => p.onCreateWorkspace({ ...wsDraft, name }));
+                }}
+              >
+                <h2>New workspace</h2>
+                <div className="ocm-wsform-name">
+                  <span className="ocm-wsform-icon" style={{ backgroundColor: COLORS[wsDraft.color as ColorId]?.bg }}>{wsDraft.icon}</span>
+                  <input autoFocus value={wsDraft.name} maxLength={40} placeholder="e.g. Physics" onChange={(e) => setWsDraft((d) => ({ ...d, name: e.target.value }))} />
+                </div>
+                <p className="ocm-sheet-label">Icon</p>
+                <div className="ocm-wsform-emojis">
+                  {WORKSPACE_EMOJIS.map((emoji) => (
+                    <button
+                      key={emoji}
+                      type="button"
+                      className={wsDraft.icon === emoji ? "on" : ""}
+                      onClick={() => setWsDraft((d) => ({ ...d, icon: emoji }))}
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+                <p className="ocm-sheet-label">Colour</p>
+                <div className="ocm-wsform-colors">
+                  {COLOR_IDS.map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      title={COLORS[id].label}
+                      className={wsDraft.color === id ? "on" : ""}
+                      style={{ backgroundColor: COLORS[id].solid }}
+                      onClick={() => setWsDraft((d) => ({ ...d, color: id }))}
+                    >
+                      {wsDraft.color === id && <Check size={14} />}
+                    </button>
+                  ))}
+                </div>
+                <button type="submit" className="ocm-sheet-primary" disabled={!wsDraft.name.trim()}>Create workspace</button>
+              </form>
             )}
             {sheet === "note" && note && (
               <>
@@ -838,15 +924,79 @@ export function MobileShell(p: Props) {
           ) : tab === "trash" ? (
             <motion.div key="trash" className="ocm-trashview" initial={{ opacity: 0, x: 40 * dir }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 * dir }} transition={calm}>
               <header className="ocm-title ocm-pages-head">
-                <div><h1>Trash</h1><p>{p.trashed.length} {p.trashed.length === 1 ? "page" : "pages"}</p></div>
-              </header>
-              {p.trashed.length ? p.trashed.map((x) => (
-                <div key={x.id} className="ocm-trash">
-                  <span>{x.icon} {x.title || "Untitled"}</span>
-                  <button aria-label="Restore" onClick={() => (buzz(), p.onRestore(x.id))}><RotateCcw size={18} /></button>
-                  <button aria-label="Delete forever" onClick={() => (buzz(), p.onDeleteForever(x.id))}><X size={18} /></button>
+                <div>
+                  <h1>Trash</h1>
+                  <p>{trashSelecting ? `${trashSelected.size} selected` : `${p.trashed.length} ${p.trashed.length === 1 ? "page" : "pages"}`}</p>
                 </div>
-              )) : <p className="ocm-empty">Trash is empty.</p>}
+                <button className="ocm-head-btn" onClick={() => (buzz(), setTrashSelecting((v) => !v), setTrashSelected(new Set()), setTrashConfirm(null))}>
+                  {trashSelecting ? "Done" : "Select"}
+                </button>
+              </header>
+              <form className="ocm-search" onSubmit={(e) => e.preventDefault()}>
+                <Search size={18} />
+                <input value={trashQuery} placeholder="Search Trash" onChange={(e) => setTrashQuery(e.target.value)} />
+                {trashQuery && <button type="button" aria-label="Clear search" onClick={() => setTrashQuery("")}><X size={16} /></button>}
+              </form>
+              {trashShown.length ? (
+                <div className="ocm-trash-list">
+                  {trashShown.map((x, i) => (
+                    <Fragment key={x.id}>
+                      {(i === 0 || trashGroup(x.trashedAt) !== trashGroup(trashShown[i - 1]?.trashedAt)) && <p className="ocm-card-head ocm-group">{trashGroup(x.trashedAt)}</p>}
+                      <div className="ocm-trash-row">
+                        <div className="ocm-trash-swipe ocm-trash-swipe-restore"><RotateCcw size={16} /> Restore</div>
+                        <div className="ocm-trash-swipe ocm-trash-swipe-delete"><X size={16} /> Delete</div>
+                        <motion.div
+                          className={`ocm-trash-front${trashSelected.has(x.id) ? " sel" : ""}`}
+                          drag="x"
+                          dragConstraints={{ left: 0, right: 0 }}
+                          dragElastic={0.16}
+                          dragMomentum={false}
+                          onDragEnd={(_, info) => {
+                            if (info.offset.x > 90) (buzz(), p.onRestore(x.id));
+                            else if (info.offset.x < -90) (buzz(), setTrashConfirmId(x.id));
+                          }}
+                        >
+                          {trashConfirmId === x.id ? (
+                            <div className="ocm-trash-row-confirm">
+                              <span>Delete forever?</span>
+                              <button onClick={() => setTrashConfirmId(null)}>Cancel</button>
+                              <HoldToDeleteButton aria-label={`Hold to delete ${x.title || "Untitled"} forever`} onConfirm={() => (p.onDeleteForever(x.id), setTrashConfirmId(null))}>Hold to delete</HoldToDeleteButton>
+                            </div>
+                          ) : (
+                            <>
+                              {trashSelecting && <span className={`ocm-row-check${trashSelected.has(x.id) ? " on" : ""}`}>{trashSelected.has(x.id) && <Check size={14} />}</span>}
+                              <span className="ocm-trash-icon">{x.icon || "📄"}</span>
+                              <button
+                                type="button"
+                                className="ocm-trash-main"
+                                onClick={() => trashSelecting && (buzz(), setTrashSelected((prev) => { const n = new Set(prev); n.has(x.id) ? n.delete(x.id) : n.add(x.id); return n; }))}
+                              >
+                                <span className="ocm-trash-title">{x.title || "Untitled"}</span>
+                                <span className="ocm-trash-sub">Deleted {ago(x.trashedAt ?? 0)} · gone in {daysLeft(x.trashedAt)} days</span>
+                              </button>
+                              <button aria-label="Restore" title="Restore" className="ocm-trash-act" onClick={() => (buzz(), p.onRestore(x.id))}><RotateCcw size={18} /></button>
+                              <button aria-label="Delete forever" title="Delete forever" className="ocm-trash-act ocm-danger" onClick={() => (buzz(), setTrashConfirmId(x.id))}><X size={18} /></button>
+                            </>
+                          )}
+                        </motion.div>
+                      </div>
+                    </Fragment>
+                  ))}
+                </div>
+              ) : (
+                <div className="ocm-trash-empty">
+                  <Trash2 size={26} />
+                  <p>{trashQ ? "No matches in Trash" : "Trash is empty"}</p>
+                  <small>{trashQ ? "Try a different search." : "Deleted pages land here for 30 days."}</small>
+                </div>
+              )}
+              {!!p.trashed.length && (
+                <div className="ocm-trash-foot">
+                  <button onClick={() => (buzz(), setTrashConfirm("restoreAll"))}><RotateCcw size={16} /> Restore all</button>
+                  <HoldToDeleteButton className="ocm-trash-foot-hold" onConfirm={() => (buzz(), p.onEmptyTrash())}><Trash2 size={16} /> Hold to empty</HoldToDeleteButton>
+                  <p>Pages stay here for {TRASH_DAYS} days, then are deleted for good.</p>
+                </div>
+              )}
             </motion.div>
           ) : (
             <motion.div key="pages" initial={{ opacity: 0, x: 40 * dir }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 * dir }} transition={calm}>
@@ -943,7 +1093,41 @@ export function MobileShell(p: Props) {
         {plusMenu && <motion.div className="ocm-plus-scrim" onClick={() => setPlusMenu(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />}
         {profileMenu && <motion.div className="ocm-plus-scrim" onClick={() => setProfileMenu(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />}
       </AnimatePresence>
-      {selecting && tab === "pages" ? (
+      {trashConfirm && tab === "trash" ? (
+        <div className="ocm-bulk ocm-trash-confirm">
+          <span className="ocm-trash-confirm-label">
+            {trashConfirm === "restore" ? `Restore ${trashSelected.size} selected?` :
+             trashConfirm === "delete" ? `Delete ${trashSelected.size} forever?` :
+             `Restore all ${p.trashed.length} pages?`}
+          </span>
+          <button onClick={() => setTrashConfirm(null)}>Cancel</button>
+          {trashConfirm === "delete" ? (
+            <HoldToDeleteButton onConfirm={() => trashBulk((x) => p.onDeleteForever(x.id))}>Hold to delete</HoldToDeleteButton>
+          ) : (
+            <button
+              onClick={() => {
+                buzz();
+                if (trashConfirm === "restore") trashBulk((x) => p.onRestore(x.id));
+                else { p.onRestoreAll(); setTrashConfirm(null); }
+              }}
+            >
+              Restore
+            </button>
+          )}
+        </div>
+      ) : trashSelecting && tab === "trash" ? (
+        <div className="ocm-bulk ocm-trash-bulk">
+          <button onClick={() => (buzz(), setTrashSelected(trashSelected.size === trashShown.length ? new Set() : new Set(trashShown.map((x) => x.id))))}>
+            {trashSelected.size === trashShown.length ? "None" : "All"}
+          </button>
+          <button disabled={!trashSelected.size} onClick={() => (buzz(), setTrashConfirm("restore"))}>
+            <RotateCcw size={19} /> Restore
+          </button>
+          <button disabled={!trashSelected.size} className="ocm-danger" onClick={() => (buzz(), setTrashConfirm("delete"))}>
+            <Trash2 size={19} /> Delete forever
+          </button>
+        </div>
+      ) : selecting && tab === "pages" ? (
         <div className="ocm-bulk">
           <button disabled={!selected.size} onClick={() => bulk((x) => (picked2.every((y) => y.pinned) ? x.pinned : !x.pinned) && p.onPin(x.id))}>
             <Pin size={19} /> {picked2.length && picked2.every((y) => y.pinned) ? "Unpin" : "Pin"}
@@ -991,10 +1175,10 @@ export function MobileShell(p: Props) {
             <AnimatePresence>
               {profileMenu && (
                 <motion.div className="ocm-plus-menu ocm-profile-menu" initial={{ opacity: 0, scale: 0.85, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.85, y: 8 }} transition={spring}>
-                  <div className="ocm-profile-head">
+                  <button type="button" className="ocm-profile-head" onClick={() => run(() => p.onSettings("account"))}>
                     <Avatar name={p.userName} avatar={p.avatar} size={32} />
                     <span><strong>{p.userName || "You"}</strong><small>{p.workspaces.find((w) => w.id === p.workspaceId)?.name ?? "Workspace"}</small></span>
-                  </div>
+                  </button>
                   <button onClick={() => (setProfileMenu(false), buzz(), setSheet("workspaces"))}><i><Layers size={18} /></i><span>Switch workspace</span></button>
                   <button onClick={() => (setProfileMenu(false), run(p.onTags))}><i><Tag size={18} /></i><span>Tags</span></button>
                   <button onClick={() => (setProfileMenu(false), run(p.onToggleTheme))}><i>{p.theme === "dark" ? <Sun size={18} /> : <MoonStar size={18} />}</i><span>{p.theme === "dark" ? "Light mode" : "Dark mode"}</span></button>

@@ -450,3 +450,42 @@ html.oc-pen * {
 :root[data-theme="light"] .oc-nerida-side { background: linear-gradient(180deg, rgb(45 212 191 / 0.04), transparent 180px); }
 :root[data-theme="light"] .oc-nerida-side-search { background: rgb(0 0 0 / 0.04); }
 :root[data-theme="light"] .oc-nerida-side-row-icon { color: #0d9488; }
+
+/* ---------- Hold to confirm (destructive actions, desktop and mobile) */
+.oc-hold {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  overflow: hidden;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  border-radius: 9px;
+  background: rgba(248, 113, 113, 0.14);
+  color: #f87171;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+  transition: background-color 0.15s, color 0.15s, transform 0.15s;
+}
+.oc-hold:hover { background: rgba(248, 113, 113, 0.22); }
+.oc-hold:active { transform: scale(0.98); }
+.oc-hold.done { background: #f87171; border-color: #f87171; color: #fff; }
+.oc-hold-label { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.oc-hold-fill {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  background: #f87171;
+  color: #fff;
+}
