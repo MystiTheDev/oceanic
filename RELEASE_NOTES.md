@@ -1,3 +1,19 @@
+# 🌊 Oceanic v3.3.1: Mobile polish and sync details
+
+## 🖥️ Desktop
+
+- ✨ Settings screens animate smoothly, and the sync badge's details popover is cleaner and easier to read.
+- 📝 Release drafts now pick up their notes automatically when a version tag is pushed.
+
+## 📱 Mobile
+
+- 🗑️ Trash has a fresh design with hold-to-delete confirmation, so pages can't be removed by accident.
+- 🏗️ Workspace creation is simpler, toasts appear at the top centre, and the image viewer adapts to any screen.
+
+## 🐛 Fixes
+
+- The dependency audit no longer fails on a nightly-only curve25519-dalek advisory; stable builds are unaffected.
+
 # 🌊 Oceanic v3.3.0: Smarter sync, calmer Nerida and mobile polish
 
 ## 🖥️ Desktop
