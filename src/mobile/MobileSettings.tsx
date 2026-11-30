@@ -6,7 +6,7 @@ import { DENSITIES, ZOOMS, getDensity, getZoom, setUiScale } from "../lib/uiScal
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronLeft, ChevronRight, Database, GripVertical, Info, Palette, PenLine, CalendarDays, RefreshCw, Trash2, Vibrate } from "lucide-react";
-import { Reorder, useDragControls } from "motion/react";
+import { motion, Reorder, useDragControls } from "motion/react";
 import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { ACCENTS, Avatar, type AppSettings } from "../components/SettingsModal";
@@ -293,7 +293,13 @@ export function MobileSettings({ settings, onChange, onClose, pageCount, trashCo
   }
 
   return (
-    <div className="ocs">
+    <motion.div
+      className="ocs"
+      initial={{ opacity: 0, x: 24 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 24 }}
+      transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+    >
       <header className="ocs-bar">
         <button className="ocs-back" aria-label="Back" onClick={back}>
           <ChevronLeft size={24} />
@@ -327,7 +333,7 @@ export function MobileSettings({ settings, onChange, onClose, pageCount, trashCo
       )}
       {crop && <AvatarCropper file={crop} phone onDone={(avatar) => (onChange({ avatar }), setCrop(null))} onCancel={() => setCrop(null)} />}
       {viewing && <AvatarViewer src={settings.avatar} onClose={() => setViewing(false)} />}
-    </div>
+    </motion.div>
   );
 }
 

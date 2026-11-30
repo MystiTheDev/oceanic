@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { motion } from "motion/react";
 import { useEscape, useFocusTrap } from "../lib/overlay";
 
 /** Centered dialog over a dimmed backdrop; Escape or a backdrop click closes it. Tab stays inside; focus returns on close. */
@@ -10,6 +11,7 @@ export function Modal({
   label,
   sheet,
   glass,
+  animated = false,
 }: {
   children: ReactNode;
   onClose?: () => void;
@@ -20,6 +22,8 @@ export function Modal({
   sheet?: boolean;
   /** Liquid glass shell (frosted, rimmed) over a blurred backdrop. */
   glass?: boolean;
+  /** Animate in/out when wrapped in AnimatePresence (used by Settings). */
+  animated?: boolean;
 }) {
   if (sheet) className += " oc-sheet";
   const box = useRef<HTMLDivElement>(null);
@@ -27,22 +31,30 @@ export function Modal({
   useFocusTrap(box);
 
   return createPortal(
-    <div
+    <motion.div
       data-oc-modal
-      className={`oc-fade-in fixed inset-0 z-[60] grid place-items-center ${glass ? "bg-black/40 backdrop-blur-[14px] backdrop-saturate-150" : "bg-black/50"}`}
+      initial={animated ? { opacity: 0 } : false}
+      animate={animated ? { opacity: 1 } : undefined}
+      exit={animated ? { opacity: 0 } : undefined}
+      transition={{ duration: 0.18 }}
+      className={`${animated ? "" : "oc-fade-in"} fixed inset-0 z-[60] grid place-items-center ${glass ? "bg-black/40 backdrop-blur-[14px] backdrop-saturate-150" : "bg-black/50"}`}
       onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}
     >
-      <div
+      <motion.div
         ref={box}
         role="dialog"
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
-        className={`oc-pop-in oc-dialog max-h-[85vh] overflow-hidden outline-none ${glass ? "oc-glass-panel oc-glass-text relative" : "border border-white/[0.08] bg-[var(--oc-surface)]"} ${className}`}
+        initial={animated ? { opacity: 0, scale: 0.96, y: 10 } : false}
+        animate={animated ? { opacity: 1, scale: 1, y: 0 } : undefined}
+        exit={animated ? { opacity: 0, scale: 0.97, y: 6 } : undefined}
+        transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+        className={`${animated ? "" : "oc-pop-in "}oc-dialog max-h-[85vh] overflow-hidden outline-none ${glass ? "oc-glass-panel oc-glass-text relative" : "border border-white/[0.08] bg-[var(--oc-surface)]"} ${className}`}
       >
         {children}
-      </div>
-    </div>,
+      </motion.div>
+    </motion.div>,
     document.body,
   );
 }

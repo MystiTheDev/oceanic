@@ -1,3 +1,4 @@
+import { AnimatePresence } from "motion/react";
 import { ASSIGNMENT, EXAM, loadStudy } from "./lib/study";
 import { SIDEBAR_ITEMS, sidebarPalette } from "./components/SettingsModal";
 import { loadSrs, scanAll, syncPage } from "./lib/srs";
@@ -2337,6 +2338,7 @@ export default function App() {
       {isAndroid && <MobileUpdater />}
       <VersionLock />
       <SyncTrustBanner />
+      <AnimatePresence>
       {settingsOpen && phoneUI && (
         <MobileSettings
           settings={settings}
@@ -2351,6 +2353,7 @@ export default function App() {
       {settingsOpen && !phoneUI && (
         <SettingsModal settings={settings} onChange={changeSettings} onClose={() => setSettingsOpen(false)} initialPage={typeof settingsOpen === "string" ? settingsOpen : undefined} />
       )}
+      </AnimatePresence>
       {loaded && askName && !isAndroid && (
         <SetupWizard
           settings={settings}

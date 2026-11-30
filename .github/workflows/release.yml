@@ -13,9 +13,29 @@ jobs:
     permissions:
       contents: write
     steps:
-      - env:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Read release notes
+        shell: bash
+        run: |
+          awk -v tag="${GITHUB_REF_NAME}" '
+            /^# / { if (found) exit; if (index($0, tag)) { found = 1; next } }
+            found { print }
+          ' RELEASE_NOTES.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::No '# ... ${GITHUB_REF_NAME}' section found in RELEASE_NOTES.md"
+            exit 1
+          fi
+
+      - name: Create or update draft release with notes
+        env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --draft --title "Oceanic $GITHUB_REF_NAME" --notes ""
+        run: |
+          if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "Oceanic $GITHUB_REF_NAME" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --draft --title "Oceanic $GITHUB_REF_NAME" --notes-file notes.md
+          fi
 
   release:
     needs: draft

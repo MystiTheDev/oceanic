@@ -392,7 +392,7 @@ export function SettingsModal({ settings, onChange, onClose, initialPage = "acco
   }, [q]);
 
   return (
-    <Modal glass onClose={onClose} className="oc-settings relative flex h-[min(720px,88vh)] w-[min(1150px,94vw)]">
+    <Modal animated glass onClose={onClose} className="oc-settings relative flex h-[min(720px,88vh)] w-[min(1150px,94vw)]">
       <nav className="oc-st-side scrollbar-thin relative m-2 mr-0 flex w-[240px] shrink-0 flex-col overflow-y-auto rounded-2xl px-2.5 pb-3 pt-3">
         <label className="oc-st-search mb-3 flex h-8 items-center gap-1.5 rounded-full px-3 focus-within:ring-2 focus-within:ring-[color:var(--color-sky-500)]/50">
           <Search className="size-3.5 shrink-0 text-neutral-500" />
