@@ -30,4 +30,6 @@ jobs:
         working-directory: src-tauri
         run: |
           cargo install cargo-audit --locked
-          cargo audit
+          # curve25519-dalek 4.x AVX-512 bug is nightly-only; CI builds on stable.
+          # Fix needs 5.x, but snow/spake2 have no stable release on it yet.
+          cargo audit --ignore RUSTSEC-2026-0620
