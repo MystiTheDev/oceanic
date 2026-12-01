@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AlertTriangle, Check, FileUp, X } from "lucide-react";
 import { Modal, ModalButton } from "./Modal";
+import { ParentPicker } from "./ParentPicker";
 import { pickImportFiles, type InFile, type ImportFailure } from "../lib/importNotes";
 import type { PageMeta } from "../data/workspace";
 import type { WorkspaceRecord } from "../data/api";
@@ -30,7 +31,6 @@ export function ImportDialog({ state, workspaces, activeWorkspaceId, pages, onSt
   const [parent, setParent] = useState("");
   const add = (more: InFile[]) => setFiles((f) => [...f, ...more.filter((m) => !f.some((x) => x.name === m.name))]);
   const parents = pages.filter((p) => p.workspaceId === ws).sort((a, b) => (a.title || "Untitled").localeCompare(b.title || "Untitled"));
-  const sel = "h-8 w-full cursor-pointer rounded-md border border-white/[0.1] bg-white/[0.04] px-2 text-[13px] text-neutral-200 outline-none focus:border-sky-500/60";
   const running = state.stage === "run";
 
   return (
@@ -63,15 +63,11 @@ export function ImportDialog({ state, workspaces, activeWorkspaceId, pages, onSt
         )}
         <div className="mt-4 grid grid-cols-2 gap-3">
           <label className="flex flex-col gap-1 text-[12px] text-neutral-400">Workspace
-            <select value={ws} onChange={(e) => (setWs(e.target.value), setParent(""))} className={sel}>
-              {workspaces.map((w) => <option key={w.id} value={w.id}>{w.icon} {w.name}{w.id === activeWorkspaceId ? " (current)" : ""}</option>)}
-            </select>
+            <ParentPicker value={ws} onChange={(id) => (setWs(id), setParent(""))} topLabel={null}
+              options={workspaces.map((w) => ({ id: w.id, title: `${w.name}${w.id === activeWorkspaceId ? " (current)" : ""}`, icon: w.icon }))} />
           </label>
           <label className="flex flex-col gap-1 text-[12px] text-neutral-400">Put inside
-            <select value={parent} onChange={(e) => setParent(e.target.value)} className={sel}>
-              <option value="">Top level</option>
-              {parents.map((p) => <option key={p.id} value={p.id}>{p.icon} {p.title || "Untitled"}</option>)}
-            </select>
+            <ParentPicker value={parent} onChange={setParent} options={parents.map((p) => ({ id: p.id, title: p.title || "Untitled", icon: p.icon }))} />
           </label>
         </div>
         <div className="mt-5 flex justify-end gap-2">

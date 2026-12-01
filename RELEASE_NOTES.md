@@ -1,3 +1,20 @@
+# 🌊 Oceanic v3.3.2: Flashcards, clearer menus and safer updates
+
+## 🖥️ Desktop
+
+- 🎴 Hold-to-delete confirmations, settings toggles and sync controls now use smoother animated controls.
+- 🗂️ The Import dialog's Workspace and "Put inside" pickers, and the Embed-in-note "Place inside" picker, are now custom dark menus with roomier rows, page icons and a checkmark on the current choice — no more white native popups.
+
+## 📱 Mobile
+
+- 🃏 Flashcards: review, browse and quick-add cards from a dedicated mobile view.
+- 🛡️ If the app can't start, you now get an on-screen diagnostic with your Android System WebView version and a Retry button instead of a black screen; app errors show their message on screen too.
+
+## 🐛 Fixes
+
+- The phone self-updater no longer sits at "Downloading… 0%" forever: stalled connections time out with a clear error, and there's an Open in browser escape hatch.
+- Fixed the white, cramped dropdown menus in the Import and Embed dialogs.
+
 # 🌊 Oceanic v3.3.1: Mobile polish and sync details
 
 ## 🖥️ Desktop

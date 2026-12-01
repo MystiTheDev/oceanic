@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { Modal, ModalButton } from "./Modal";
+import { ParentPicker } from "./ParentPicker";
 
 type NoteOption = { id: string; title: string };
 
@@ -28,10 +29,7 @@ export function EmbedInNoteModal({ sourceName, notes, onPick, onCreate, onClose 
           <label className="mt-4 block text-[13px] text-neutral-400">Title</label>
           <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} className={`${input} mt-1`} />
           <label className="mt-3 block text-[13px] text-neutral-400">Place inside</label>
-          <select value={parentId} onChange={(e) => setParentId(e.target.value)} className={`${input} mt-1`}>
-            <option value="">Top level</option>
-            {notes.map((n) => <option key={n.id} value={n.id}>{n.title || "Untitled"}</option>)}
-          </select>
+          <div className="mt-1"><ParentPicker value={parentId} onChange={setParentId} options={notes} /></div>
           <div className="mt-5 flex justify-end gap-2">
             <ModalButton onClick={() => setCreating(false)}>Back</ModalButton>
             <ModalButton variant="primary" onClick={() => onCreate(title.trim(), parentId || null)}>Create and embed</ModalButton>
