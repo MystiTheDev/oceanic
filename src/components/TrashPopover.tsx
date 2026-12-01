@@ -3,7 +3,7 @@ import { Search, Trash2, Undo2, X } from "lucide-react";
 import { Modal } from "./Modal";
 import type { PageMeta } from "../data/workspace";
 import { openContextMenu } from "./ContextMenu";
-import { HoldToDeleteButton } from "./HoldToDeleteButton";
+import SlideCommit from "./ui/SlideCommit";
 
 /** Days a page stays in Trash before it is deleted for good. */
 export const TRASH_DAYS = 30;
@@ -100,14 +100,18 @@ export function TrashPopover({
                 >
                   Cancel
                 </button>
-                <HoldToDeleteButton
+                <SlideCommit
+                  label="Slide to delete"
+                  doneLabel="Deleted"
+                  width={160}
+                  height={32}
+                  radius={10}
+                  successColor="#f87171"
                   onConfirm={() => {
                     onDeleteForever(page.id);
                     setConfirmId(null);
                   }}
-                >
-                  Hold to delete
-                </HoldToDeleteButton>
+                />
               </div>
             ) : (
               <div
@@ -176,7 +180,7 @@ export function TrashPopover({
                 Cancel
               </button>
               {confirmAll === "delete" ? (
-                <HoldToDeleteButton onConfirm={() => (onEmptyTrash(), setConfirmAll(null))}>Hold to delete all</HoldToDeleteButton>
+                <SlideCommit label="Slide to delete all" doneLabel="Trash emptied" width={196} height={34} radius={11} successColor="#f87171" onConfirm={() => (onEmptyTrash(), setConfirmAll(null))} />
               ) : (
                 <button type="button" autoFocus onClick={() => (onRestoreAll(), setConfirmAll(null))} className="cursor-pointer rounded bg-sky-600 px-2 py-0.5 font-medium text-[#fff] transition-colors duration-100 hover:bg-sky-500">
                   Restore all

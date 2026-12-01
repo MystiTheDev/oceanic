@@ -36,7 +36,7 @@ const SCREENS: Screen[] = ["main", "profile", "appearance", "editor", "calendar"
 export function Switch({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
   return (
     <button role="switch" aria-checked={on} className={`ocs-switch ${on ? "on" : ""}`} onClick={() => (buzz(), onChange(!on))}>
-      <span />
+      <motion.span animate={{ x: on ? 18 : 0 }} transition={{ type: "spring", stiffness: 520, damping: 26 }} />
     </button>
   );
 }

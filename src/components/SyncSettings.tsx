@@ -4,6 +4,7 @@ import { listen } from "@tauri-apps/api/event";
 import { Check, MoreHorizontal, Smartphone, Trash2, Wifi } from "lucide-react";
 import { sync, syncAgo, syncSummary, TETHER_HELP, type SyncInfo } from "../lib/sync";
 import { SyncNetworks, SyncOption } from "./SyncBackground";
+import SlideCommit from "./ui/SlideCommit";
 
 const PAIR_SECONDS = 120;
 type DevState = { tone: "idle" | "busy" | "ok" | "err"; text: string };
@@ -158,13 +159,15 @@ export function SyncSettings() {
                 <span className="flex items-center gap-2">
                   <span className="text-[12.5px] text-neutral-400">Unpair {d.name}?</span>
                   <Btn onClick={() => setConfirmId("")}>Keep</Btn>
-                  <button
-                    type="button"
-                    onClick={() => (setConfirmId(""), void sync.unpair(d.id).then(refresh))}
-                    className="h-8 cursor-pointer rounded-md bg-red-500/15 px-3 text-[13px] text-red-300 hover:bg-red-500/25"
-                  >
-                    Unpair
-                  </button>
+                  <SlideCommit
+                    label="Slide to unpair"
+                    doneLabel="Unpaired"
+                    width={170}
+                    height={32}
+                    radius={9}
+                    successColor="#f87171"
+                    onConfirm={() => (setConfirmId(""), void sync.unpair(d.id).then(refresh))}
+                  />
                 </span>
               ) : (
                 <>

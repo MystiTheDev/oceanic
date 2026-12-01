@@ -29,7 +29,8 @@ import type { PageProperties as PageProps } from "../data/api";
 import { COLOR_IDS, COLORS, STATUSES, type ColorId } from "../lib/colors";
 import { WORKSPACE_EMOJIS, type WorkspaceDraft } from "../components/WorkspaceDialog";
 import { TRASH_DAYS } from "../components/TrashPopover";
-import { HoldToDeleteButton } from "../components/HoldToDeleteButton";
+import SlideCommit from "../components/ui/SlideCommit";
+import SpringCheck from "../components/ui/SpringCheck";
 import { FlashcardForm, MobileFlashcards } from "./MobileFlashcards";
 import { dueCards, useSrs } from "../lib/srs";
 import { useLandscape, useTabletUI } from "./formFactor";
@@ -518,7 +519,12 @@ export function MobileShell(p: Props) {
             <>
               {todo.slice(0, 4).map((x) => (
                 <div key={x.id} className="ocm-task">
-                  <button className="ocm-tick" aria-label={`Mark “${x.title || "Untitled"}” done`} onClick={() => (buzz(), p.onProps(x.id, { ...propsOf(x), status: "done" }))} />
+                  <SpringCheck
+                    ariaLabel={`Mark “${x.title || "Untitled"}” done`}
+                    checked={x.status === "done"}
+                    boxSize={22}
+                    onChange={(v) => (buzz(), p.onProps(x.id, { ...propsOf(x), status: v ? "done" : null }))}
+                  />
                   <button className="ocm-task-title" onClick={() => p.onOpen(x.id)} {...hold(x.id)}>
                     <span className="ocm-task-name">{x.title || "Untitled"}</span>
                     <small className={due(x.dueDate!) === "Overdue" ? "ocm-overdue" : ""}>{due(x.dueDate!)}</small>
@@ -968,11 +974,20 @@ export function MobileShell(p: Props) {
                             <div className="ocm-trash-row-confirm">
                               <span>Delete forever?</span>
                               <button onClick={() => setTrashConfirmId(null)}>Cancel</button>
-                              <HoldToDeleteButton aria-label={`Hold to delete ${x.title || "Untitled"} forever`} onConfirm={() => (p.onDeleteForever(x.id), setTrashConfirmId(null))}>Hold to delete</HoldToDeleteButton>
+                              <SlideCommit label="Slide to delete" doneLabel="Deleted" width={150} height={32} radius={16} successColor="#f87171" onConfirm={() => (p.onDeleteForever(x.id), setTrashConfirmId(null))} />
                             </div>
                           ) : (
                             <>
-                              {trashSelecting && <span className={`ocm-row-check${trashSelected.has(x.id) ? " on" : ""}`}>{trashSelected.has(x.id) && <Check size={14} />}</span>}
+                              {trashSelecting && (
+                                <span onClick={(e) => e.stopPropagation()}>
+                                  <SpringCheck
+                                    checked={trashSelected.has(x.id)}
+                                    boxSize={20}
+                                    fontSize={12}
+                                    onChange={() => (buzz(), setTrashSelected((prev) => { const n = new Set(prev); n.has(x.id) ? n.delete(x.id) : n.add(x.id); return n; }))}
+                                  />
+                                </span>
+                              )}
                               <span className="ocm-trash-icon">{x.icon || "📄"}</span>
                               <button
                                 type="button"
@@ -1001,7 +1016,7 @@ export function MobileShell(p: Props) {
               {!!p.trashed.length && (
                 <div className="ocm-trash-foot">
                   <button onClick={() => (buzz(), setTrashConfirm("restoreAll"))}><RotateCcw size={16} /> Restore all</button>
-                  <HoldToDeleteButton className="ocm-trash-foot-hold" onConfirm={() => (buzz(), p.onEmptyTrash())}><Trash2 size={16} /> Hold to empty</HoldToDeleteButton>
+                  <SlideCommit label="Slide to empty" doneLabel="Trash emptied" width={260} height={40} radius={12} successColor="#f87171" className="ocm-trash-foot-hold" onConfirm={() => (buzz(), p.onEmptyTrash())} />
                   <p>Pages stay here for {TRASH_DAYS} days, then are deleted for good.</p>
                 </div>
               )}
@@ -1063,18 +1078,17 @@ export function MobileShell(p: Props) {
                 {listed.map((x, i) => (
                   <Fragment key={x.id}>
                   {isTablet && sortKey === "edited" && (i === 0 || ageGroup(x.updatedAt) !== ageGroup(listed[i - 1].updatedAt)) && <p className="ocm-card-head ocm-group">{ageGroup(x.updatedAt)}</p>}
-                  <motion.button
+                  {(() => {
+                    const Row = selecting ? motion.div : motion.button;
+                    const toggle = () => (buzz(), setSelected((prev) => { const n = new Set(prev); n.has(x.id) ? n.delete(x.id) : n.add(x.id); return n; }));
+                    return <Row
                     className={`ocm-row${selected.has(x.id) ? " sel" : ""}`}
-                    onClick={() =>
-                      selecting
-                        ? (buzz(), setSelected((prev) => { const n = new Set(prev); n.has(x.id) ? n.delete(x.id) : n.add(x.id); return n; }))
-                        : (q && remember(query), p.onOpen(x.id))
-                    }
+                    onClick={selecting ? undefined : () => (q && remember(query), p.onOpen(x.id))}
                     {...(selecting ? {} : hold(x.id))}
                     {...rise(i)}
                     {...press}
                   >
-                    {selecting && <span className={`ocm-row-check${selected.has(x.id) ? " on" : ""}`}>{selected.has(x.id) && <Check size={14} />}</span>}
+                    {selecting && <span onClick={(e) => e.stopPropagation()}><SpringCheck checked={selected.has(x.id)} boxSize={20} fontSize={12} onChange={toggle} /></span>}
                     <span className="ocm-row-icon">{x.icon || "📄"}</span>
                     <span className="ocm-row-main">
                       <span className="ocm-row-title"><Highlight text={x.title || "Untitled"} query={query} /></span>
@@ -1086,7 +1100,7 @@ export function MobileShell(p: Props) {
                       <RowProps value={propsOf(x)} />
                     </span>
                     <span className="ocm-row-date">{edited(x.updatedAt)}</span>
-                  </motion.button>
+                  </Row>; })()}
                   </Fragment>
                 ))}
                 {!listed.length && <p className="ocm-empty">{q ? `No pages match “${query}”.` : "No pages here."}</p>}
@@ -1110,7 +1124,7 @@ export function MobileShell(p: Props) {
           </span>
           <button onClick={() => setTrashConfirm(null)}>Cancel</button>
           {trashConfirm === "delete" ? (
-            <HoldToDeleteButton onConfirm={() => trashBulk((x) => p.onDeleteForever(x.id))}>Hold to delete</HoldToDeleteButton>
+            <SlideCommit label="Slide to delete" doneLabel="Deleted" width={170} height={38} radius={12} successColor="#f87171" onConfirm={() => trashBulk((x) => p.onDeleteForever(x.id))} />
           ) : (
             <button
               onClick={() => {

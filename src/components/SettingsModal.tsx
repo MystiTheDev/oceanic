@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { open } from "../lib/dialog";
+import SlideCommit from "./ui/SlideCommit";
 import {
   AppWindow, Brush, Check, ChevronRight, SpellCheck, ChevronDown, Database, FileText, GraduationCap, Info, Keyboard, Network, Palette, Search, Settings2, Smartphone, Smile, Sparkles, StickyNote, Trash2, Upload, User, X,
 } from "lucide-react";
@@ -570,7 +571,7 @@ export function Select<T extends string>({ value, onChange, options }: { value: 
 export function Switch({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
   return (
     <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className={`relative h-[18px] w-8 cursor-pointer rounded-full transition-colors ${on ? "bg-[var(--color-sky-500)]" : "bg-white/[0.15]"}`}>
-      <span className={`absolute left-0.5 top-0.5 size-3.5 rounded-full bg-[#fff] shadow transition-transform duration-150 ${on ? "translate-x-3.5" : "translate-x-0"}`} />
+      <motion.span className="absolute left-0.5 top-0.5 size-3.5 rounded-full bg-[#fff] shadow" animate={{ x: on ? 14 : 0 }} transition={{ type: "spring", stiffness: 520, damping: 26 }} />
     </button>
   );
 }
@@ -689,7 +690,7 @@ function MoveStorage() {
           {error && <p className="mt-2 text-[12.5px] text-red-400">{error}</p>}
           <div className="mt-5 flex justify-end gap-2">
             <ModalButton onClick={() => (setConfirm(null), setError(null))}>Cancel</ModalButton>
-            <ModalButton variant="primary" onClick={() => api.moveStorage(confirm).catch((e) => setError(String(e)))}>Move & restart</ModalButton>
+            <SlideCommit label="Slide to move" doneLabel="Moving…" width={170} height={32} radius={9} successColor="#38bdf8" onConfirm={() => api.moveStorage(confirm).catch((e) => setError(String(e)))} />
           </div>
         </Modal>
       )}
@@ -729,7 +730,7 @@ function ForgetFolders() {
           </p>
           <div className="mt-5 flex justify-end gap-2">
             <ModalButton onClick={() => setConfirm(false)}>Cancel</ModalButton>
-            <ModalButton variant="primary" onClick={() => void invoke("scope_forget").then(() => (scopeChanged.dispatchEvent(new Event("change")), setConfirm(false)))}>Forget</ModalButton>
+            <SlideCommit label="Slide to forget" doneLabel="Forgotten" width={170} height={32} radius={9} successColor="#f87171" onConfirm={() => void invoke("scope_forget").then(() => (scopeChanged.dispatchEvent(new Event("change")), setConfirm(false)))} />
           </div>
         </Modal>
       )}

@@ -451,6 +451,11 @@ html.oc-pen * {
 :root[data-theme="light"] .oc-nerida-side-search { background: rgb(0 0 0 / 0.04); }
 :root[data-theme="light"] .oc-nerida-side-row-icon { color: #0d9488; }
 
+/* ---------- Springy checkbox feedback for BlockNote to-do blocks */
+.bn-container input[type="checkbox"] { transition: transform 0.26s cubic-bezier(0.2, 1.7, 0.4, 1), background-color 0.16s ease; }
+.bn-container input[type="checkbox"]:active { transform: scale(0.82); }
+.bn-container .bn-block-content[data-content-type="checkListItem"][data-checked="true"] input[type="checkbox"] { transform: scale(1.08); }
+
 /* ---------- Hold to confirm (destructive actions, desktop and mobile) */
 .oc-hold {
   position: relative;

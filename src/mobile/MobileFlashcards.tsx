@@ -1,7 +1,8 @@
 /** Phone flashcards: swipe review, browse and a quick Question/Answer form. */
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronLeft, Layers3, Plus, RotateCcw } from "lucide-react";
+import { ChevronLeft, Layers3, Plus } from "lucide-react";
+import SlideCommit from "../components/ui/SlideCommit";
 import { dueCards, grade, GRADES, previewLabel, useSrs, type Grade } from "../lib/srs";
 import type { PageMeta } from "../data/workspace";
 import "./mobile-flashcards.css";
@@ -80,19 +81,34 @@ export function MobileFlashcards({ pages, onClose, onCreateCard }: { pages: Page
           {card ? (
             <>
               <p className="ocf-progress">{index + 1} of {due.length} due</p>
-              <motion.div
-                key={card.id}
-                className="ocf-card"
-                drag="x"
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.2}
-                onDragEnd={(_, info) => info.offset.x > 90 ? next(3) : info.offset.x < -90 ? next(1) : undefined}
-                onClick={() => setShown(true)}
-              >
-                <span className="ocf-page">{pages.find((p) => p.id === card.pageId)?.title || "Note"}</span>
-                <strong>{shown ? card.a : card.q}</strong>
-                <small>{shown ? "Answer · tap again to hide" : "Tap to reveal the answer"}</small>
-              </motion.div>
+              <div className="ocf-progressbar"><span style={{ width: `${((index + 1) / due.length) * 100}%` }} /></div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={card.id}
+                  className="ocf-flip-wrap"
+                  initial={{ rotateY: -180, opacity: 0 }}
+                  animate={{ rotateY: 0, opacity: 1 }}
+                  exit={{ rotateY: 180, opacity: 0 }}
+                  transition={{ duration: 0.5, ease: [0.2, 0, 0, 1] }}
+                  drag="x"
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.2}
+                  onDragEnd={(_, info) => info.offset.x > 90 ? next(3) : info.offset.x < -90 ? next(1) : undefined}
+                >
+                  <motion.div className="ocf-flip-inner" animate={{ rotateY: shown ? 180 : 0 }} transition={{ duration: 0.5, ease: [0.2, 0, 0, 1] }}>
+                    <div className="ocf-face ocf-front">
+                      <span className="ocf-page"><Layers3 size={13} /> {(() => { const p = pages.find((x) => x.id === card.pageId); return p?.title || "Note"; })()}</span>
+                      <strong>{card.q}</strong>
+                      <small>Slide below to reveal</small>
+                    </div>
+                    <div className="ocf-face ocf-back">
+                      <span className="ocf-page"><Layers3 size={13} /> {(() => { const p = pages.find((x) => x.id === card.pageId); return p?.title || "Note"; })()}</span>
+                      <strong>{card.a}</strong>
+                      <small>Answer</small>
+                    </div>
+                  </motion.div>
+                </motion.div>
+              </AnimatePresence>
               {shown && (
                 <div className="ocf-grades">
                   {GRADES.map(({ g, label }) => (
@@ -103,7 +119,17 @@ export function MobileFlashcards({ pages, onClose, onCreateCard }: { pages: Page
                   ))}
                 </div>
               )}
-              {!shown && <button className="ocf-reveal" onClick={() => setShown(true)}><RotateCcw size={16} /> Show answer</button>}
+              <div className="ocf-slide-wrap">
+                <SlideCommit
+                  key={card.id}
+                  className={`ocf-slide${shown ? " hidden" : ""}`}
+                  label="Slide to reveal"
+                  doneLabel="Answer shown"
+                  width={260}
+                  height={44}
+                  onConfirm={() => setShown(true)}
+                />
+              </div>
             </>
           ) : (
             <div className="ocf-empty"><Layers3 size={30} /><p>All caught up</p><small>No cards due right now.</small></div>

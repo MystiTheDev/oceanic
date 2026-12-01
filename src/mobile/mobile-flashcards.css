@@ -6,12 +6,21 @@
 .ocf-tabs button.on { color: var(--oc-canvas); background: rgb(var(--oc-ink)); }
 .ocf-tabs em { font-style: normal; font-size: 11px; opacity: 0.7; }
 .ocf-review { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 8px 16px 24px; overflow-y: auto; }
-.ocf-progress { margin-bottom: 12px; text-align: center; font-size: 12px; color: var(--ocm-muted); }
-.ocf-card { display: flex; flex-direction: column; justify-content: center; gap: 12px; min-height: 240px; padding: 24px; border-radius: 24px; border: 1px solid var(--ocm-line); background: var(--oc-raised); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2); text-align: center; }
-.ocf-card .ocf-page { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ocm-muted); }
-.ocf-card strong { font-size: 21px; line-height: 1.35; color: var(--oc-text-strong); }
-.ocf-card small { font-size: 12px; color: var(--ocm-muted); }
-.ocf-reveal { align-self: center; margin-top: 16px; height: 38px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--oc-text-strong); background: rgba(var(--oc-ink), 0.08); }
+.ocf-progress { margin-bottom: 8px; text-align: center; font-size: 12px; color: var(--ocm-muted); }
+.ocf-progressbar { height: 4px; margin: 0 auto 20px; width: 160px; border-radius: 3px; background: rgba(var(--oc-ink), 0.08); overflow: hidden; }
+.ocf-progressbar span { display: block; height: 100%; border-radius: 3px; background: #8b5cf6; transition: width 0.25s ease; }
+.ocf-flip-wrap { position: relative; width: calc(100% - 8px); min-height: 240px; margin: auto 4px; perspective: 1200px; }
+.ocf-flip-inner { position: relative; width: 100%; min-height: 240px; transform-style: preserve-3d; }
+.ocf-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; border-radius: 20px; border: 1px solid rgba(139, 92, 246, 0.45); background: var(--oc-raised); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05); text-align: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ocf-back { transform: rotateY(180deg); }
+.ocf-face strong { line-height: 1.4; font-weight: 600; color: var(--oc-text-strong); }
+.ocf-front strong { font-size: 20px; }
+.ocf-back strong { font-size: 25px; }
+.ocf-face .ocf-page { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--oc-text-2); }
+.ocf-face small { font-size: 12px; color: var(--oc-text-2); }
+.ocf-slide-wrap { display: flex; justify-content: center; width: 100%; margin-top: 16px; }
+.ocf-slide { transition: opacity 0.2s ease; }
+.ocf-slide.hidden { opacity: 0; pointer-events: none; }
 .ocf-grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 16px; }
 .ocf-grades button { display: flex; flex-direction: column; gap: 3px; padding: 10px 2px; border-radius: 14px; font-size: 12.5px; font-weight: 600; color: var(--oc-text-strong); background: rgba(var(--oc-ink), 0.07); }
 .ocf-grades button[data-g="1"] { color: #f87171; background: rgba(248, 113, 113, 0.14); }
