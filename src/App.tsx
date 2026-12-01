@@ -406,7 +406,11 @@ export default function App() {
       setLoaded(true);
       // Workspace is up: let the native splash window dismiss itself.
       if (isTauri()) invoke("finish_splash").catch(() => {});
-    })().catch((e) => console.error("Failed to load workspace", e));
+    })().catch((e) => {
+      console.error("Failed to load workspace", e);
+      // Reveal the app even when loading fails, so it is never stuck behind the splash.
+      if (isTauri()) invoke("finish_splash").catch(() => {});
+    });
   }, []);
 
   /* ------------------------------------------------- Debounced auto-save */

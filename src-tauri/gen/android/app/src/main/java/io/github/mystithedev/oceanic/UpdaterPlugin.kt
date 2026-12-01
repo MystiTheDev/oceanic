@@ -28,12 +28,19 @@ class InstallArgs {
 class UpdaterPlugin(private val activity: Activity) : Plugin(activity) {
   @Command
   fun install(invoke: Invoke) {
-    val args = invoke.parseArgs(InstallArgs::class.java)
+    val args = try {
+      invoke.parseArgs(InstallArgs::class.java)
+    } catch (e: Exception) {
+      invoke.reject("bad arguments: ${e.message}")
+      return
+    }
     // "Install unknown apps" is off for Oceanic: open that setting instead.
     if (!activity.packageManager.canRequestPackageInstalls()) {
-      activity.startActivity(
-        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}"))
-      )
+      try {
+        activity.startActivity(
+          Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}"))
+        )
+      } catch (_: Exception) {}
       invoke.reject("needs-permission")
       return
     }
@@ -41,6 +48,9 @@ class UpdaterPlugin(private val activity: Activity) : Plugin(activity) {
       try {
         val file = File(activity.cacheDir, "update.apk")
         val conn = URL(args.url).openConnection() as HttpURLConnection // follows GitHub's redirect
+        // Without timeouts a stalled connection leaves the UI at "0%" forever.
+        conn.connectTimeout = 15_000
+        conn.readTimeout = 30_000
         val total = conn.contentLengthLong
         var done = 0L
         var last = -1
@@ -55,7 +65,8 @@ class UpdaterPlugin(private val activity: Activity) : Plugin(activity) {
               val pct = if (total > 0) (done * 100 / total).toInt() else -1
               if (pct != last) {
                 last = pct
-                args.onProgress.send(JSObject().put("percent", pct))
+                val value = pct
+                activity.runOnUiThread { args.onProgress.send(JSObject().put("percent", value)) }
               }
             }
           }

@@ -20,6 +20,25 @@
         transition: opacity 600ms ease, transform 700ms cubic-bezier(0.2, 0.7, 0.3, 1);
       }
     </style>
+    <script>
+      // Native watchdog (Android): the page rendered, so don't show the diagnostic.
+      window.OceanicDiag?.ready?.();
+      // If the app bundle throws, never leave a silent black screen.
+      const fatal = (msg) => {
+        if (window.__ocFatal) return;
+        window.__ocFatal = 1;
+        document.documentElement.classList.remove("oc-boot");
+        document.documentElement.classList.add("oc-reveal");
+        document.getElementById("oc-splash")?.remove();
+        const p = document.createElement("pre");
+        p.style.cssText = "position:fixed;inset:0;z-index:99999;background:#020a18;color:#ffb4b4;padding:24px;white-space:pre-wrap;font:14px monospace";
+        p.textContent = "Oceanic could not start:\n\n" + msg + "\n\n(tap to dismiss)";
+        p.onclick = () => p.remove();
+        document.body.appendChild(p);
+      };
+      addEventListener("error", (e) => { if (e.target === window) fatal(e.message || String(e.error)); });
+      addEventListener("unhandledrejection", (e) => fatal(String(e.reason)));
+    </script>
     <link rel="stylesheet" href="/mobile-splash.css" />
   </head>
 

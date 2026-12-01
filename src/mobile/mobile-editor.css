@@ -133,6 +133,7 @@
 .ocu-bg { z-index: 90; }
 .ocu-sheet { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .ocu-notes { max-height: 36vh; overflow-y: auto; padding: 0 10px 12px; white-space: pre-line; font-size: 14px; line-height: 1.5; color: rgba(var(--oc-ink), 0.72); }
+.ocu-browser { display: block; margin: 10px auto 2px; padding: 6px 10px; font-size: 13.5px; color: var(--color-sky-500); text-decoration: underline; }
 .ocu-error { padding: 0 10px 10px; font-size: 13.5px; color: #e5484d; }
 .ocu-actions { display: flex; flex-direction: column; gap: 6px; padding: 4px 6px 0; }
 .ocu-actions button { padding: 12px; border-radius: 12px; font-size: 15px; font-weight: 600; color: var(--oc-text-strong); }

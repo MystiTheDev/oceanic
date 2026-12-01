@@ -3,9 +3,12 @@
 import { useEffect, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import { Channel, invoke } from "@tauri-apps/api/core";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { buzz } from "./mobilePrefs";
 
 const API = "https://api.github.com/repos/MystiTheDev/oceanic/releases?per_page=30";
+const RELEASES = "https://github.com/MystiTheDev/oceanic/releases";
+const openBrowser = () => void openUrl(RELEASES).catch(() => window.open(RELEASES, "_blank"));
 const SKIPPED = "oc-update-skipped";
 const RETRY = [10_000, 30_000, 60_000, 120_000]; // failed startup check: try again after these delays
 
@@ -121,6 +124,7 @@ export function MobileUpdater() {
             <button onClick={() => (buzz(), store.set(SKIPPED, release.version), close())}>Skip this version</button>
           </div>
         )}
+        <button className="ocu-browser" onClick={openBrowser}>Open in browser</button>
       </div>
     </div>
   );
