@@ -742,6 +742,9 @@ form.ocm-search:focus-within { border-color: rgba(var(--oc-ink), 0.22); backgrou
 .ocm-tile-photo { background: linear-gradient(140deg, #fb923c, #db2777); }
 .ocm-tile-image { background: linear-gradient(140deg, #38bdf8, #2563eb); }
 .ocm-tile-file { background: linear-gradient(140deg, #64748b, #334155); }
+.ocm-tiles-2x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ocm-tile-cards { position: relative; background: linear-gradient(140deg, #8b5cf6, #6d28d9); }
+.ocm-tile-badge { position: absolute; top: 5px; right: 6px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; font-style: normal; font-size: 10px; font-weight: 700; line-height: 15px; text-align: center; color: #fff; background: rgba(0, 0, 0, 0.3); }
 .ocm-tile-photo .ocm-tile-art { animation-delay: -0.8s; }
 .ocm-tile-file .ocm-tile-art { animation-delay: -2.4s; }
 .ocm-tiles-3 .ocm-tile-art { width: 30px; height: 30px; right: -2px; bottom: -6px; opacity: 0.25; }

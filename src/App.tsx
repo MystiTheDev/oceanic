@@ -976,6 +976,30 @@ export default function App() {
     syncPage(pageId, blocks as never);
   };
 
+  /** Mobile quick-add: append "Question :: Answer" to a note (or a shared Flashcards note). */
+  const createMobileCard = async (q: string, a: string, pageId?: string) => {
+    try {
+      let id = pageId;
+      if (!id) {
+        const found = pages.find((p) => !p.trashedAt && (p.title || "").trim().toLowerCase() === "flashcards");
+        if (found) id = found.id;
+        else {
+          const rec = await api.createPage(null, activeWorkspaceId, null);
+          const meta = toMeta(rec);
+          await api.renamePage(rec.id, "Flashcards");
+          setPages((prev) => [...prev, { ...meta, title: "Flashcards" }]);
+          setDocs((prev) => ({ ...prev, [rec.id]: [{ type: "paragraph" }] }));
+          id = rec.id;
+        }
+      }
+      const blocks = docsRef.current[id] ?? getSeedBlocks(id);
+      const block = { id: crypto.randomUUID(), type: "bulletListItem", content: [{ type: "text", text: `${q} :: ${a}`, styles: {} }] } as PartialBlock;
+      changeDoc(id, [...blocks, block]);
+    } catch (e) {
+      report("Create flashcard")(e);
+    }
+  };
+
   // Version history → Restore for a page with no open editor: save the old body.
   useEffect(() => {
     const on = (e: Event) => {
@@ -1749,6 +1773,7 @@ export default function App() {
           onToggleTheme={() => changeSettings({ theme: resolvedTheme === "dark" ? "light" : "dark" })}
           onWorkspace={selectWorkspace}
           onCreateWorkspace={(draft) => void createWorkspace(draft)}
+          onCreateCard={(q, a, id) => void createMobileCard(q, a, id)}
           onPin={togglePin}
           onDuplicate={duplicatePage}
           onExport={(id, only, format) => {

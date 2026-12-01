@@ -13,7 +13,7 @@ import { SyncStatusBadge } from "../components/SyncStatusBadge";
 import { AnimatePresence, MotionConfig, animate, motion, useMotionValueEvent, useScroll, useTransform, type Transition } from "motion/react";
 import {
   ArrowUpLeft, CalendarDays, Camera, SlidersHorizontal, ImagePlus, Paperclip, Check, Clock, CheckSquare, ChevronLeft, Copy, FileText, Home, Layers, MoonStar, MoreHorizontal, PenLine, Pin, Plus, Share2,
-  RotateCcw, Search, Settings, Sun, Tag, Trash2, X, LayoutGrid,
+  RotateCcw, Search, Settings, Sun, Tag, Trash2, X, LayoutGrid, Layers3,
   History, AlarmClock,
 } from "lucide-react";
 import { api, type SearchHit, type WorkspaceRecord } from "../data/api";
@@ -30,6 +30,8 @@ import { COLOR_IDS, COLORS, STATUSES, type ColorId } from "../lib/colors";
 import { WORKSPACE_EMOJIS, type WorkspaceDraft } from "../components/WorkspaceDialog";
 import { TRASH_DAYS } from "../components/TrashPopover";
 import { HoldToDeleteButton } from "../components/HoldToDeleteButton";
+import { FlashcardForm, MobileFlashcards } from "./MobileFlashcards";
+import { dueCards, useSrs } from "../lib/srs";
 import { useLandscape, useTabletUI } from "./formFactor";
 import { buzz, useMobilePrefs, type HomeSection } from "./mobilePrefs";
 import type { AttachKind } from "./attach";
@@ -71,6 +73,7 @@ type Props = {
   onToggleTheme: () => void;
   onWorkspace: (id: string) => void;
   onCreateWorkspace: (draft: WorkspaceDraft) => void;
+  onCreateCard: (q: string, a: string, pageId?: string) => void;
   onPin: (id: string) => void;
   onDuplicate: (id: string) => void;
   /** Shares the page plus the subpages in `only` as a .ocean, Markdown or web-page file. */
@@ -299,6 +302,11 @@ export function MobileShell(p: Props) {
   };
   // New workspace draft, used by the mobile create sheet.
   const [wsDraft, setWsDraft] = useState<WorkspaceDraft>({ name: "", icon: "📁", color: "blue" });
+  // Flashcards: review screen and quick-add sheet.
+  const [flashOpen, setFlashOpen] = useState(false);
+  const [cardForm, setCardForm] = useState(false);
+  const { cards } = useSrs();
+  const dueCount = dueCards(cards).length;
   // Long-press a note card or row: its action sheet.
   const [noteId, setNoteId] = useState<string | null>(null);
   const [renaming, setRenaming] = useState(false);
@@ -898,10 +906,10 @@ export function MobileShell(p: Props) {
                 </motion.button>
                 </div>
                 <div className="ocm-start-label">Or, start with</div>
-                <div className="ocm-tiles ocm-tiles-3">
-                  {([["photo", "Photo", Camera], ["image", "Image", ImagePlus], ["file", "File", Paperclip]] as const).map(([kind, label, Icon]) => (
-                    <motion.button key={kind} className={`ocm-tile ocm-tile-${kind}`} onClick={() => (buzz(), p.onCreateWith(kind))} {...press}>
-                      <Icon size={17} /> {label} <Icon className="ocm-tile-art" size={40} />
+                <div className="ocm-tiles ocm-tiles-3 ocm-tiles-2x2">
+                  {([["photo", "Photo", Camera], ["image", "Image", ImagePlus], ["file", "File", Paperclip], ["cards", "Flashcards", Layers3]] as const).map(([kind, label, Icon]) => (
+                    <motion.button key={kind} className={`ocm-tile ocm-tile-${kind}`} onClick={() => kind === "cards" ? (buzz(), setFlashOpen(true)) : (buzz(), p.onCreateWith(kind))} {...press}>
+                      <Icon size={17} /> {label} {kind === "cards" && <em className="ocm-tile-badge">{dueCount}</em>} <Icon className="ocm-tile-art" size={40} />
                     </motion.button>
                   ))}
                 </div>
@@ -1195,6 +1203,7 @@ export function MobileShell(p: Props) {
               <motion.div className="ocm-plus-menu" initial={{ opacity: 0, scale: 0.85, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.85, y: 8 }} transition={spring}>
                 <button onClick={() => (setPlusMenu(false), buzz(), p.onCreate())}><i><FileText size={18} /></i><span>New page<small>Blank page</small></span></button>
                 <button onClick={() => (setPlusMenu(false), buzz(), p.onCreateTask())}><i><CheckSquare size={18} /></i><span>New task<small>Checklist with due date</small></span></button>
+                <button onClick={() => (setPlusMenu(false), buzz(), setCardForm(true))}><i><Layers3 size={18} /></i><span>New flashcard<small>Question and answer</small></span></button>
               </motion.div>
             )}
           </AnimatePresence>
@@ -1224,6 +1233,10 @@ export function MobileShell(p: Props) {
         {/* Tablets keep the list (and its side rail) mounted under the page. */}
         <AnimatePresence>{tablet && !landscape ? [list, page] : openPage ? page : list}</AnimatePresence>
         {sheets}
+        <AnimatePresence>
+          {flashOpen && <MobileFlashcards pages={pages} onClose={() => setFlashOpen(false)} onCreateCard={p.onCreateCard} />}
+          {cardForm && <FlashcardForm pages={pages} onClose={() => setCardForm(false)} onSave={(q, a, id) => (p.onCreateCard(q, a, id), setCardForm(false))} />}
+        </AnimatePresence>
         <AnimatePresence>
           {appsOpen && (
             <motion.div className="ocm-apps-bg" onClick={() => setAppsOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={calm}>
