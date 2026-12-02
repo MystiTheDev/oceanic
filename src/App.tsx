@@ -695,7 +695,10 @@ export default function App() {
       prev.map((p) => (p.id === pageId ? { ...p, updatedAt: new Date().toISOString(), ...patch } : p)),
     );
 
-  const report = (what: string) => (e: unknown) => console.error(`${what} failed`, e);
+  const report = (what: string) => (e: unknown) => {
+    console.error(`${what} failed`, e);
+    if (isAndroid) window.dispatchEvent(new CustomEvent("oc-notice", { detail: { text: `${what} failed` } }));
+  };
 
   const createPage = async (parentId: string | null, dueDate: string | null = null, blocks?: PartialBlock[]) => {
     try {

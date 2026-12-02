@@ -48,7 +48,7 @@ type TabId = "home" | "pages" | "calendar" | "trash";
 const RECENT_KEY = "ocm.recentSearches";
 type Filter = null | { tag: string } | { folder: string; title: string };
 type Sheet = null | "export" | "filter" | "bulktag" | "bulkstatus" | "workspaces" | "newworkspace" | "page" | "note" | PropKind;
-type TrashConfirm = null | "restore" | "delete" | "restoreAll";
+type TrashConfirm = null | "restore" | "delete" | "restoreAll" | "empty";
 
 type Props = {
   userName: string;
@@ -278,7 +278,11 @@ export function MobileShell(p: Props) {
   const [trashSelected, setTrashSelected] = useState<Set<string>>(new Set());
   const [trashConfirm, setTrashConfirm] = useState<TrashConfirm>(null);
   const [trashConfirmId, setTrashConfirmId] = useState<string | null>(null);
+  const [trashMoveConfirm, setTrashMoveConfirm] = useState<string[] | null>(null);
   useEffect(() => (tab !== "trash" ? (setTrashQuery(""), setTrashSelecting(false), setTrashSelected(new Set()), setTrashConfirm(null), setTrashConfirmId(null)) : undefined), [tab]);
+  // In-app toast (App.tsx listens for oc-notice); no OS notification.
+  const toast = (text: string) => { window.dispatchEvent(new CustomEvent("oc-notice", { detail: { text } })); };
+  const restore = (id: string) => (p.onRestore(id), toast("Note restored"));
   const trashQ = trashQuery.trim().toLowerCase();
   const trashShown = useMemo(
     () => [...p.trashed].sort((a, b) => (b.trashedAt ?? 0) - (a.trashedAt ?? 0)).filter((x) => !trashQ || (x.title || "Untitled").toLowerCase().includes(trashQ)),
@@ -774,7 +778,7 @@ export function MobileShell(p: Props) {
                 <button className="ocm-item" onClick={() => startExport(note.id)}>
                   <Share2 size={20} /> Export
                 </button>
-                <button className="ocm-item ocm-danger" onClick={() => run(() => p.onTrash(note.id))}>
+                <button className="ocm-item ocm-danger" onClick={() => run(() => setTrashMoveConfirm([note.id]))}>
                   <Trash2 size={20} /> Move to Trash
                 </button>
               </>
@@ -833,7 +837,7 @@ export function MobileShell(p: Props) {
                 <button className="ocm-item" onClick={() => run(() => setHistoryId(openPage.id))}>
                   <History size={20} /> History
                 </button>
-                <button className="ocm-item ocm-danger" onClick={() => run(() => p.onTrash(openPage.id))}>
+                <button className="ocm-item ocm-danger" onClick={() => run(() => setTrashMoveConfirm([openPage.id]))}>
                   <Trash2 size={20} /> Move to Trash
                 </button>
               </>
@@ -966,7 +970,7 @@ export function MobileShell(p: Props) {
                           dragElastic={0.16}
                           dragMomentum={false}
                           onDragEnd={(_, info) => {
-                            if (info.offset.x > 90) (buzz(), p.onRestore(x.id));
+                            if (info.offset.x > 90) (buzz(), restore(x.id));
                             else if (info.offset.x < -90) (buzz(), setTrashConfirmId(x.id));
                           }}
                         >
@@ -997,7 +1001,7 @@ export function MobileShell(p: Props) {
                                 <span className="ocm-trash-title">{x.title || "Untitled"}</span>
                                 <span className="ocm-trash-sub">Deleted {ago(x.trashedAt ?? 0)} · gone in {daysLeft(x.trashedAt)} days</span>
                               </button>
-                              <button aria-label="Restore" title="Restore" className="ocm-trash-act" onClick={() => (buzz(), p.onRestore(x.id))}><RotateCcw size={18} /></button>
+                              <button aria-label="Restore" title="Restore" className="ocm-trash-act" onClick={() => (buzz(), restore(x.id))}><RotateCcw size={18} /></button>
                               <button aria-label="Delete forever" title="Delete forever" className="ocm-trash-act ocm-danger" onClick={() => (buzz(), setTrashConfirmId(x.id))}><X size={18} /></button>
                             </>
                           )}
@@ -1016,7 +1020,6 @@ export function MobileShell(p: Props) {
               {!!p.trashed.length && (
                 <div className="ocm-trash-foot">
                   <button onClick={() => (buzz(), setTrashConfirm("restoreAll"))}><RotateCcw size={16} /> Restore all</button>
-                  <SlideCommit label="Slide to empty" doneLabel="Trash emptied" width={260} height={40} radius={12} successColor="#f87171" className="ocm-trash-foot-hold" onConfirm={() => (buzz(), p.onEmptyTrash())} />
                   <p>Pages stay here for {TRASH_DAYS} days, then are deleted for good.</p>
                 </div>
               )}
@@ -1115,22 +1118,32 @@ export function MobileShell(p: Props) {
         {plusMenu && <motion.div className="ocm-plus-scrim" onClick={() => setPlusMenu(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />}
         {profileMenu && <motion.div className="ocm-plus-scrim" onClick={() => setProfileMenu(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />}
       </AnimatePresence>
-      {trashConfirm && tab === "trash" ? (
-        <div className="ocm-bulk ocm-trash-confirm">
+      {trashMoveConfirm ? (
+        <div className="ocm-bulk ocm-trash-confirm ocm-trash-empty">
+          <span className="ocm-trash-confirm-label">Move {trashMoveConfirm.length === 1 ? "this note" : `${trashMoveConfirm.length} notes`} to Trash?</span>
+          <button onClick={() => setTrashMoveConfirm(null)}>Cancel</button>
+          <SlideCommit label="Slide to trash" doneLabel="Moved" radius={12} successColor="#f87171"
+            onConfirm={() => { buzz(); trashMoveConfirm.forEach((id) => p.onTrash(id)); setTrashMoveConfirm(null); }} />
+        </div>
+      ) : trashConfirm && tab === "trash" ? (
+        <div className={`ocm-bulk ocm-trash-confirm${trashConfirm === "empty" ? " ocm-trash-empty" : ""}`}>
           <span className="ocm-trash-confirm-label">
             {trashConfirm === "restore" ? `Restore ${trashSelected.size} selected?` :
              trashConfirm === "delete" ? `Delete ${trashSelected.size} forever?` :
+             trashConfirm === "empty" ? `Empty ${p.trashed.length} ${p.trashed.length === 1 ? "page" : "pages"}?` :
              `Restore all ${p.trashed.length} pages?`}
           </span>
           <button onClick={() => setTrashConfirm(null)}>Cancel</button>
-          {trashConfirm === "delete" ? (
-            <SlideCommit label="Slide to delete" doneLabel="Deleted" width={170} height={38} radius={12} successColor="#f87171" onConfirm={() => trashBulk((x) => p.onDeleteForever(x.id))} />
+          {trashConfirm === "empty" ? (
+            <SlideCommit label="Slide to empty" doneLabel="Trash emptied" radius={12} successColor="#f87171" onConfirm={() => (buzz(), p.onEmptyTrash(), toast("Trash emptied"), setTrashConfirm(null))} />
+          ) : trashConfirm === "delete" ? (
+            <SlideCommit label="Slide to delete" doneLabel="Deleted" width={170} height={38} radius={12} successColor="#f87171" onConfirm={() => (trashBulk((x) => p.onDeleteForever(x.id)), toast("Deleted forever"))} />
           ) : (
             <button
               onClick={() => {
                 buzz();
-                if (trashConfirm === "restore") trashBulk((x) => p.onRestore(x.id));
-                else { p.onRestoreAll(); setTrashConfirm(null); }
+                if (trashConfirm === "restore") (trashBulk((x) => p.onRestore(x.id)), toast(`Restored ${trashSelected.size} ${trashSelected.size === 1 ? "note" : "notes"}`));
+                else { p.onRestoreAll(); toast("All notes restored"); setTrashConfirm(null); }
               }}
             >
               Restore
@@ -1148,6 +1161,9 @@ export function MobileShell(p: Props) {
           <button disabled={!trashSelected.size} className="ocm-danger" onClick={() => (buzz(), setTrashConfirm("delete"))}>
             <Trash2 size={19} /> Delete forever
           </button>
+          <button disabled={!p.trashed.length} onClick={() => (buzz(), setTrashConfirm("empty"))}>
+            <Trash2 size={19} /> Empty trash
+          </button>
         </div>
       ) : selecting && tab === "pages" ? (
         <div className="ocm-bulk">
@@ -1160,7 +1176,7 @@ export function MobileShell(p: Props) {
           <button disabled={!selected.size} onClick={() => (buzz(), setSheet("bulkstatus"))}>
             <CheckSquare size={19} /> Status
           </button>
-          <button disabled={!selected.size} className="ocm-danger" onClick={() => bulk((x) => p.onTrash(x.id))}>
+          <button disabled={!selected.size} className="ocm-danger" onClick={() => (buzz(), setTrashMoveConfirm([...selected]), setSelecting(false), setSelected(new Set()), setSheet(null))}>
             <Trash2 size={19} /> Trash
           </button>
         </div>

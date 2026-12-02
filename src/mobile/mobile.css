@@ -992,6 +992,8 @@ form.ocm-search:focus-within { border-color: rgba(var(--oc-ink), 0.22); backgrou
 .ocm-trash-foot p { width: 100%; margin-top: 4px; font-size: 12px; line-height: 1.4; color: var(--ocm-muted); }
 .ocm-trash-bulk { grid-template-columns: repeat(3, 1fr); }
 .ocm-trash-confirm { grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; padding: 8px 10px; }
+.ocm-trash-empty { grid-template-columns: 1fr auto; }
+.ocm-trash-empty .slide-commit { grid-column: 1 / -1; width: 100% !important; }
 .ocm-trash-confirm-label { font-size: 12.5px; font-weight: 600; color: var(--oc-text-strong); }
 .ocm-trash-confirm button { height: 38px; padding: 0 12px; border-radius: 12px; background: rgba(var(--oc-ink), 0.08); font-weight: 600; }
 .ocm-trash-confirm button.ocm-danger { background: rgba(239, 68, 68, 0.18); }
